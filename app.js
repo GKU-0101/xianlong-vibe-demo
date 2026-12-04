@@ -129,6 +129,7 @@ const T = {
     cardTip: '确认卡是独立的一屏，看完点返回就回到对话，聊天记录不受影响。',
     whoBuyer: '买家', whoSeller: '卖家',
     restartBtn: '↺ 重置整个演示',
+    waitBuyerHint: '等买家确认。想改条件就撤回，重新发一张。',
     readMark: '已读', sentMark: '已送达',
     rules: [
       '只在校内公共区交接，不进入宿舍楼内。',
@@ -189,6 +190,7 @@ const T = {
     cardTip: 'The card is its own screen. Back out and the chat is exactly where you left it.',
     whoBuyer: 'Buyer', whoSeller: 'Seller',
     restartBtn: '↺ Reset the whole demo',
+    waitBuyerHint: 'Waiting for the buyer. To change terms, withdraw and send a new card.',
     readMark: 'Read', sentMark: 'Sent',
     rules: [
       'Hand over at campus common areas only; never inside dorm buildings.',
@@ -430,7 +432,7 @@ function renderChat() {
   } else if (CARD.status === 'pending') {
     if (isSeller()) {
       acts.push(`<button class="ghost" id="withdraw">${t().withdrawCta}</button>`);
-      acts.push(`<p class="hint" style="margin:0">${esc(t().statusPending)}</p>`);
+      acts.push(`<p class="hint" style="margin:0">${esc(t().waitBuyerHint)}</p>`);
     } else {
       acts.push(`<button class="primary" id="open-card-2">${t().openBtn}</button>`);
     }
