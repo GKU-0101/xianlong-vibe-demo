@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>闲龙 · 校园闲置与求购 | Xianlong</title>
+<meta name="description" content="闲龙 —— 香港中文大学（深圳）校内二手与求购工具。2026 AI Vibe Coding 大赛参赛作品（可点开的 H5 演示镜像）。" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="stage">
+  <div class="phone" id="phone">
+
+    <!-- 状态栏 -->
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sb-right">●●● ⌁ ▮</span>
+    </div>
+
+    <div class="viewport" id="viewport">
+
+      <!-- ============ 首页 ============ -->
+      <section class="screen" data-screen="home">
+        <div class="dev-note">H5 演示镜像 · 数据为虚构种子，非真实交易</div>
+        <header class="hero">
+          <div class="brand">闲龙</div>
+          <div class="subtitle">香港中文大学（深圳）· 校园闲置与求购</div>
+        </header>
+
+        <div class="search">
+          <input id="q" type="search" placeholder="搜索教材、宿舍闲置…" />
+        </div>
+
+        <div class="tabs" id="type-tabs">
+          <button class="chip selected" data-type="ALL">全部</button>
+          <button class="chip" data-type="TEXTBOOK">教材</button>
+          <button class="chip" data-type="DORM">宿舍</button>
+          <button class="chip" data-type="WANT">求购</button>
+        </div>
+
+        <div class="tabs" id="area-tabs">
+          <button class="chip selected" data-area="ALL">全部区域</button>
+          <button class="chip" data-area="上园公共区">上园</button>
+          <button class="chip" data-area="下园公共区">下园</button>
+          <button class="chip" data-area="图书馆外公共区">图书馆外</button>
+        </div>
+
+        <div class="cards" id="list"></div>
+        <p class="empty" id="empty" hidden>没有符合条件的物品。</p>
+
+        <footer class="credit-mini">
+          2026 AI Vibe Coding 大赛 · 主办｜香港中文大学（深圳）人文社科学院跨文化交流学科部
+        </footer>
+      </section>
+
+      <!-- ============ 详情 ============ -->
+      <section class="screen" data-screen="detail" hidden>
+        <button class="back" data-nav="home">← 返回</button>
+        <div id="detail-body"></div>
+      </section>
+
+      <!-- ============ 发布 ============ -->
+      <section class="screen" data-screen="publish" hidden>
+        <h2 class="page-title">发布闲置</h2>
+        <p class="hint">填写后需经后台审核：先审图片，再审发布。审核通过才会公开。</p>
+        <form id="pub-form" novalidate>
+          <label>标题 *<input name="title" placeholder="例如：微积分教材 · 第八版" /></label>
+          <label>类别 *
+            <select name="type">
+              <option value="TEXTBOOK">教材</option>
+              <option value="DORM">宿舍用品</option>
+            </select>
+          </label>
+          <label>价格（元）*<input name="price" type="number" min="0" step="1" placeholder="0 表示免费赠送" /></label>
+          <label>课程代码<input name="course" placeholder="例如 MAT1001（非教材可留空）" /></label>
+          <label>版次<input name="edition" placeholder="例如 第8版" /></label>
+          <label>瑕疵与成色 *<textarea name="defects" rows="2" placeholder="如实说明缺页、笔记、折痕，这是本站的硬规则"></textarea></label>
+          <label>交接区域 *
+            <select name="area">
+              <option>上园公共区</option>
+              <option>下园公共区</option>
+              <option>图书馆外公共区</option>
+            </select>
+          </label>
+          <button class="primary" type="submit">提交审核</button>
+          <p class="err" id="pub-err" hidden></p>
+        </form>
+        <div class="result" id="pub-ok" hidden>
+          <h3>已提交，等待审核</h3>
+          <p>你的条目已进入「图片审核 → 开发私有媒体队列」，管理员确认后进入「发布审核」，通过即公开。</p>
+          <button class="primary" data-nav="home">回到首页</button>
+        </div>
+      </section>
+
+      <!-- ============ 消息 ============ -->
+      <section class="screen" data-screen="messages" hidden>
+        <h2 class="page-title">消息</h2>
+        <div class="cards">
+          <button class="card conv" data-open-chat="1">
+            <div>
+              <div class="card-title">阿晴 · 开发卖家</div>
+              <div class="card-sub">微积分教材 · 第八版 — 可以约在图书馆外吗？</div>
+            </div>
+            <div class="badge">1</div>
+          </button>
+          <button class="card conv" data-open-chat="2">
+            <div>
+              <div class="card-title">小周 · 开发买家</div>
+              <div class="card-sub">收纳篮 · 免费赠送 — 明天下午我过来拿</div>
+            </div>
+            <div class="dot"></div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ 聊天 / 交易 ============ -->
+      <section class="screen" data-screen="chat" hidden>
+        <button class="back" data-nav="messages">← 消息</button>
+        <h2 class="page-title" id="chat-title">阿晴 · 开发卖家</h2>
+        <div class="bubbles" id="bubbles"></div>
+        <div class="trade-box" id="trade-box"></div>
+      </section>
+
+      <!-- ============ 我的 ============ -->
+      <section class="screen" data-screen="me" hidden>
+        <h2 class="page-title">我的</h2>
+        <div class="card profile">
+          <div class="avatar">林</div>
+          <div>
+            <div class="card-title">小林 · 开发买家</div>
+            <div class="card-sub">已认证 link.cuhk.edu.cn · 开发种子身份</div>
+          </div>
+        </div>
+        <div class="cards">
+          <button class="card row" data-nav="publish"><span>发布闲置</span><span class="chev">›</span></button>
+          <button class="card row" data-nav="help"><span>帮助与交易守则</span><span class="chev">›</span></button>
+          <button class="card row" data-nav="settings"><span>账号与环境设置</span><span class="chev">›</span></button>
+        </div>
+        <p class="hint">当前为演示镜像，登录、认证与审核流程均为虚构种子状态。</p>
+      </section>
+
+      <!-- ============ 帮助 / 关于 ============ -->
+      <section class="screen" data-screen="help" hidden>
+        <button class="back" data-nav="me">← 我的</button>
+        <h2 class="page-title">帮助与交易守则</h2>
+        <ol class="rules">
+          <li>只在校内公共区交接，不进入宿舍楼内。</li>
+          <li>如实填写瑕疵；隐瞒瑕疵会被下架并计入记录。</li>
+          <li>先审图片、再审发布；两审通过才公开。</li>
+          <li>交易确认卡锁定版本与价格，线下当面验货后再付款。</li>
+          <li>买家确认收到并付款、卖家确认交付收款，交易才算完成。</li>
+        </ol>
+
+        <h3 class="sec">关于</h3>
+        <p class="hint">
+          闲龙是一个校园内的二手与求购工具：让教材和宿舍闲置在同校同学之间流转，
+          而不是散落在几十个微信群里。本页是可点开的 H5 演示镜像，真实作品是原生微信小程序。
+        </p>
+
+        <div class="credit-full">
+          <p><strong>2026 AI Vibe Coding 大赛</strong></p>
+          <p>主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部</p>
+          <p class="en">2026 AI Vibe Coding Competition<br />
+          Presented by the Division of Intercultural Communication<br />
+          School of Humanities and Social Science<br />
+          The Chinese University of Hong Kong, Shenzhen</p>
+        </div>
+      </section>
+
+      <!-- ============ 设置 ============ -->
+      <section class="screen" data-screen="settings" hidden>
+        <button class="back" data-nav="me">← 我的</button>
+        <h2 class="page-title">账号与环境设置</h2>
+        <p class="hint">真实小程序里这里可以选择「本地演示 / 云测试」并填写 API 地址。演示镜像不发起任何网络请求。</p>
+        <div class="card"><div class="card-title">当前环境</div><div class="card-sub">H5 演示镜像 · 无网络请求 · 无数据上传</div></div>
+      </section>
+
+    </div><!-- /viewport -->
+
+    <!-- Tab bar -->
+    <nav class="tabbar" id="tabbar">
+      <button class="tab selected" data-nav="home">首页</button>
+      <button class="tab" data-nav="publish">发布</button>
+      <button class="tab" data-nav="messages">消息</button>
+      <button class="tab" data-nav="me">我的</button>
+    </nav>
+  </div>
+
+  <div class="meta">
+    <h1>闲龙 · 校园闲置与求购</h1>
+    <p>可点开的 H5 演示镜像。左侧手机上可以直接点：筛选、搜索、看详情、发布、聊天、走完一次交易。</p>
+    <ul>
+      <li><a href="https://github.com/GKU-0101/xianlong-vibe-demo/blob/main/README.md">双语 README</a></li>
+      <li><a href="https://github.com/GKU-0101/xianlong-vibe-demo/blob/main/AI-COLLABORATION-LOG.md">AI 协作日志</a></li>
+    </ul>
+    <p class="fine">所有物品、用户与交易均为虚构种子数据。真实作品为原生微信小程序 + NestJS API。</p>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

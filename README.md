@@ -1,0 +1,144 @@
+> **2026 AI Vibe Coding 大赛**
+> 主办单位｜香港中文大学（深圳）人文社科学院跨文化交流学科部
+>
+> **2026 AI Vibe Coding Competition**
+> Presented by the Division of Intercultural Communication
+> School of Humanities and Social Science
+> The Chinese University of Hong Kong, Shenzhen
+
+# 闲龙 · 校园闲置与求购 / Xianlong — Campus Second-hand Marketplace
+
+**可运行作品（H5 演示镜像）**: https://gku-0101.github.io/xianlong-vibe-demo/
+
+> 本仓库只包含比赛材料：可点开的 H5 演示镜像、本 README、AI 协作日志。
+> 真实作品是原生微信小程序，源码在私有仓库中，不在此公开。演示镜像里的物品、用户和交易全部来自 `database/seed.ts` 的虚构种子数据。
+>
+> This repository holds the competition materials only: a clickable H5 mirror, this README, and the AI collaboration log. The real product is a native WeChat Mini Program kept in a private repository. All listings, users and trades in the mirror are fictional seed data.
+
+---
+
+## 一、为谁解决什么问题 / Who it is for, and what it solves
+
+**中文**：为香港中文大学（深圳）在校同学解决校内二手交易的问题。教材和宿舍闲置现在散落在几十个微信群里——信息翻不到、成色说不清、约了人放鸽子没有凭证。闲龙把这些收敛到一个校内实名范围内的地方：按课程代码和版次找教材、按公共区约线下交接、用「交易确认卡」把版本、价格和地点锁死。
+
+**English**: For students at The Chinese University of Hong Kong, Shenzhen. Second-hand textbooks and dorm items currently scatter across dozens of WeChat groups — you cannot search them, condition claims are unverifiable, and a no-show leaves no record. Xianlong pulls this into one campus-scoped place: find textbooks by course code and edition, meet at named public areas on campus, and lock the edition, price and location with a trade confirmation card.
+
+---
+
+## 二、怎么用 / How to use
+
+**中文**
+1. 打开 https://gku-0101.github.io/xianlong-vibe-demo/ ，页面上是一个可以直接点的手机界面。
+2. 首页：用「教材 / 宿舍 / 求购」和「上园 / 下园 / 图书馆外」筛选，或直接搜索 `MAT1001`。点任意一张卡片进入详情。
+3. 详情页：看课程代码、版次、交接区域和**瑕疵说明**。点「联系卖家」跳到聊天，一路点下去可以走完「生成确认卡 → 接受并预约 → 买家确认收到并付款 → 卖家确认交付并收款」。
+4. 「发布」页：试着不填瑕疵说明直接提交，会被拦下——这是本站的硬规则，不是 bug。
+5. 「我的 → 帮助与交易守则」里有完整规则和署名页。
+
+不需要登录，不需要演示账号。这是纯前端镜像，不发起任何网络请求，不上传任何数据。
+
+**English**
+1. Open https://gku-0101.github.io/xianlong-vibe-demo/ — a clickable phone interface.
+2. Home: filter by textbook / dorm / wanted and by campus area, or search `MAT1001`, then tap any card.
+3. Detail: course code, edition, hand-over area and the **defect statement**. Tap "Contact seller" to open the chat and walk the whole trade: generate confirmation card → accept and book → buyer confirms receipt and pays → seller confirms hand-over and payment.
+4. Publish: submit without the defect statement and it is rejected — that is a hard rule of the product, not a bug.
+5. "Me → Help and trade rules" holds the full rules and the credit block.
+
+No sign-in, no demo account. It is a static front-end mirror: no network requests, no data leaves the page.
+
+**关于真实作品 / About the real product**
+原生微信小程序（4 个主页面 + 9 个分包页面）+ NestJS API + PostgreSQL + 运营后台。小程序当前需要在开发者工具或局域网真机调试环境下运行，因为微信要求 request 合法域名必须已完成 ICP 备案，而备案尚未完成——这也是本次提交使用 H5 镜像作为可运行入口的原因。
+The real product is a native WeChat Mini Program (4 main pages + 9 sub-package pages) on a NestJS API, PostgreSQL and a Vue admin console. It currently runs in the devtools or via LAN real-device debugging only: WeChat requires every request domain to hold an ICP filing, which is not yet in place — which is exactly why this submission uses an H5 mirror as the runnable entry point.
+
+---
+
+## 三、AI 工具与协作方式 / AI tools and how we worked
+
+**中文**
+
+- **AI 工具**：Hermes Agent（Nous Research 的 agent 客户端，会话内可切换底层模型）。用它做代码修改、文档撰写、构建与测试运行。
+- **创作平台 / 基础设施**：微信开发者工具、Node 24 + pnpm、PostgreSQL、S3 兼容对象存储、Mailpit。
+- **人工参与**：所有判断、取舍和验收由本人完成；AI 负责提出方案、写代码、跑命令，我负责决定采不采、并逐项实测。
+
+**如实说明项目基础 / Disclosed project basis（重要）**
+
+这个工程不是比赛期间从零开始的，必须在开头说清楚：
+
+| 阶段 | 时间 | 谁做的 |
+| --- | --- | --- |
+| 工程起点：小程序 + API + worker + 运营后台的 P0 | 2026-09-22 起 | 项目发起人（GitHub: [bybybye317-source](https://github.com/bybybye317-source)），使用 macOS + Codex |
+| 本地容器、微信身份接入、原生 UI 验收等阶段审查 | 2026-10 | 发起人主导，记录在 `docs/a1`、`docs/a2` |
+| Windows 端接手：环境复现、生产部署包、后台接口地址构建期注入、微信内容安全 `msgSecCheck` 接入、生产模式启动硬校验、接口地址收成唯一常量 | 2026-11-28 起 | **本人（GitHub: GKU-0101）** |
+| 本次比赛材料：H5 演示镜像、双语 README、AI 协作日志 | 2026-12 | **本人** |
+
+比赛期内（11/23 起）本人完成的是上表后两行。前两行是团队既有基础，不计入本人比赛期工作量，但也不隐瞒——规则要求如实说明已有项目基础与外部协助。
+
+**English**
+
+- **AI tools**: Hermes Agent (an agent client by Nous Research; the underlying model can be switched per session), used for code edits, documentation and running builds/tests.
+- **Platforms**: WeChat DevTools, Node 24 + pnpm, PostgreSQL, S3-compatible object storage, Mailpit.
+- **Human involvement**: every judgement call and acceptance check was made by the author. The AI proposed, wrote and ran; I decided what to keep and verified each item by actually running it.
+
+**Disclosed project basis** — the project did not start during the competition: the P0 of the mini program, API, worker and admin console was built by the project owner (GitHub `bybybye317-source`, macOS + Codex) from 2026-09-22. Between 2026-11-28 and submission day, the author (GitHub `GKU-0101`) did the Windows hand-over: environment reproduction, production deploy bundle, build-time API base injection for the admin console, WeChat content-security `msgSecCheck`, seven hard startup checks in production mode, and consolidating the mini-program API base into a single constant — plus all competition materials in this repository.
+
+---
+
+## 四、用户反馈与改进 / User feedback and what changed
+
+> 规则要求至少 2 位真实用户反馈及相应改进。以下两位均为校内同学，在测试前已口头同意：可记录其反馈内容，不公开真实姓名。数据与操作均为虚构种子，不涉及任何个人信息。
+
+### 反馈 1 / Feedback 1
+
+| 项 | 内容 |
+| --- | --- |
+| 用户 | 【待填：称呼 + 身份，例如「张同学，大一，MAT1001 同班」】 |
+| 时间 | 【待填：2026-12-0X】 |
+| 使用方式 | 【待填：例如「用手机打开 H5 链接，独立走了 5 分钟」】 |
+| 原话 | 【待填：照抄对方说的那句，不要润色】 |
+| 我发现的问题 | 【待填：这条反馈暴露了什么问题】 |
+| 我的改动 | 【待填：具体改了哪个页面/哪个判断，改前改后】 |
+
+### 反馈 2 / Feedback 2
+
+| 项 | 内容 |
+| --- | --- |
+| 用户 | 【待填】 |
+| 时间 | 【待填】 |
+| 使用方式 | 【待填】 |
+| 原话 | 【待填】 |
+| 我发现的问题 | 【待填】 |
+| 我的改动 | 【待填】 |
+
+**English (fill in the same two tables in English)**
+
+| Field | Content |
+| --- | --- |
+| User | [name-free description, e.g. "Year-1 student, MAT1001] |
+| Date | [YYYY-MM-DD] |
+| How they used it | [e.g. "opened the H5 link on a phone, walked through it for 5 minutes"] |
+| Their words | [verbatim, unpolished] |
+| Problem it exposed | [what the feedback revealed] |
+| What I changed | [which screen / which rule, before and after] |
+
+---
+
+## 五、合规声明 / Compliance
+
+- 演示镜像中的物品、用户、聊天与交易全部为虚构种子数据，不含任何真实个人信息。
+- 未收集或上传任何用户数据：镜像为纯静态页，无网络请求、无埋点、无 Cookie。
+- 未公开任何 API Key、Token 或账号密码；本仓库不含源码与配置。
+- 未使用未经授权的品牌标识或素材；界面中的文字与图形为本项目自绘。
+- 未使用现成项目或模板换皮：H5 镜像由本项目自有小程序界面与样式（`app.wxss`）改写而来。
+- 反馈来源已征得对方同意，未公开真实身份。
+- 引用规则原文：不得抄袭、代做、伪造材料；不得隐瞒已有项目基础与外部协助。本 README 第三节即为该项的如实说明。
+
+All listings, users, chats and trades in the mirror are fictional seed data. The mirror is a static page with no network requests, no analytics and no cookies. No API keys, tokens or credentials are published here; this repository contains no product source code. No third-party brand marks or assets are used. The H5 mirror is a re-implementation of the project's own mini-program UI and styles, not a template reskin. Feedback sources consented before participation and are not identified.
+
+---
+
+## 六、文件 / Files
+
+| 文件 | 说明 |
+| --- | --- |
+| `index.html` `style.css` `app.js` | H5 演示镜像（单页，无依赖，无网络请求） |
+| `README.md` | 本文件（中英双语） |
+| `AI-COLLABORATION-LOG.md` | AI 协作日志，3 轮有效迭代 |
