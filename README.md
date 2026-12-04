@@ -33,6 +33,7 @@
 3. 详情页：看课程代码、版次、交接区域和**瑕疵说明**。点「联系卖家」跳到聊天，一路点下去可以走完「生成确认卡 → 接受并预约 → 买家确认收到并付款 → 卖家确认交付并收款」。
 4. 「发布」页：试着不填瑕疵说明直接提交，会被拦下——这是本站的硬规则，不是 bug。
 5. 「我的 → 帮助与交易守则」里有完整规则和署名页。
+6. 手机右上角点 **EN**，整个界面切成英文；再点一次回中文（交易进行到一半也能切，状态保留）。
 
 不需要登录，不需要演示账号。这是纯前端镜像，不发起任何网络请求，不上传任何数据。
 
@@ -141,6 +142,8 @@ All listings, users, chats and trades in the mirror are fictional seed data. The
 
 | 文件 | 说明 |
 | --- | --- |
-| `index.html` `style.css` `app.js` | H5 演示镜像（单页，无依赖，无网络请求） |
+| `index.html` `style.css` `app.js` | H5 演示镜像（单页，无依赖，无网络请求，中英双语） |
 | `README.md` | 本文件（中英双语） |
-| `AI-COLLABORATION-LOG.md` | AI 协作日志，3 轮有效迭代 |
+| `AI-COLLABORATION-LOG.md` | AI 协作日志，4 轮迭代 + 溯源 |
+| `docs/RECORDING-SCRIPT.md` | 1 分钟演示录屏分镜脚本 |
+| `docs/SUBMISSION-CHECKLIST.md` | 提交前核对表 |

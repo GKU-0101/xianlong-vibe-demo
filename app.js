@@ -1,52 +1,169 @@
 /* 闲龙 H5 演示镜像 —— 纯前端，无任何网络请求。
-   物品/用户/交易均来自 database/seed.ts 的虚构种子，仅用于演示。 */
+   物品/用户/交易均来自 database/seed.ts 的虚构种子，仅用于演示。
+   中英双语：静态文案走 data-zh / data-en，动态文案走 T[lang]。 */
 
 const LISTINGS = [
   {
     id: 'l1', type: 'TEXTBOOK', title: '微积分教材 · 第八版',
     en: 'Calculus, Early Transcendentals',
-    priceCent: 3500, course: 'MAT1001', edition: '第8版',
+    priceCent: 3500, course: 'MAT1001', edition: '第8版', editionEn: '8th ed.',
     defects: '有少量铅笔笔记，无已知缺页',
-    area: '上园公共区', tag: '教材', owner: '阿晴 · 开发卖家',
+    defectsEn: 'A few pencil notes, no known missing pages',
+    area: '上园公共区', tag: '教材', owner: '阿晴 · 开发卖家', ownerEn: 'A-Qing · demo seller',
   },
   {
     id: 'l2', type: 'DORM', title: '宿舍阅读台灯',
     en: 'Desk Lamp',
-    priceCent: 2800, course: '', edition: '',
+    priceCent: 2800, course: '', edition: '', editionEn: '',
     defects: '底座有轻微划痕',
-    area: '下园公共区', tag: '宿舍整理', owner: '阿晴 · 开发卖家',
+    defectsEn: 'Minor scratches on the base',
+    area: '下园公共区', tag: '宿舍整理', owner: '阿晴 · 开发卖家', ownerEn: 'A-Qing · demo seller',
   },
   {
     id: 'l3', type: 'TEXTBOOK', title: '线性代数教材 · 第六版',
     en: 'Linear Algebra',
-    priceCent: 4200, course: 'MAT1002', edition: '第6版',
+    priceCent: 4200, course: 'MAT1002', edition: '第6版', editionEn: '6th ed.',
     defects: '封面折痕，内页完整',
-    area: '上园公共区', tag: '教材', owner: '阿晴 · 开发卖家',
+    defectsEn: 'Creased cover, pages intact',
+    area: '上园公共区', tag: '教材', owner: '阿晴 · 开发卖家', ownerEn: 'A-Qing · demo seller',
   },
   {
     id: 'l4', type: 'DORM', title: '收纳篮 · 免费赠送',
     en: 'Storage Basket',
-    priceCent: 0, course: '', edition: '',
+    priceCent: 0, course: '', edition: '', editionEn: '',
     defects: '边缘磨损，已清洁',
-    area: '下园公共区', tag: '宿舍整理', owner: '阿晴 · 开发卖家',
+    defectsEn: 'Worn edges, cleaned',
+    area: '下园公共区', tag: '宿舍整理', owner: '阿晴 · 开发卖家', ownerEn: 'A-Qing · demo seller',
   },
   {
     id: 'w1', type: 'WANT', title: '求购微积分第八版教材',
-    en: 'Wanted: Calculus 8th ed.',
+    en: 'Wanted: Calculus, 8th ed.',
     priceCent: 0, budgetMin: 2000, budgetMax: 5000,
-    course: 'MAT1001', edition: '第8版',
+    course: 'MAT1001', edition: '第8版', editionEn: '8th ed.',
     defects: '有笔记可以接受，请如实说明缺页情况',
-    area: '下园公共区', tag: '求购', owner: '小周 · 开发买家',
+    defectsEn: 'Notes are fine; please state honestly if pages are missing',
+    area: '下园公共区', tag: '求购', owner: '小周 · 开发买家', ownerEn: 'Xiao Zhou · demo buyer',
   },
 ];
 
+const T = {
+  zh: {
+    free: '免费赠送', budget: (a, b) => `预算 ${a}–${b}`,
+    type: { TEXTBOOK: '教材', DORM: '宿舍用品', WANT: '求购' },
+    tag: { 教材: '教材', 宿舍整理: '宿舍整理', 求购: '求购' },
+    area: {
+      '上园公共区': '上园公共区', '下园公共区': '下园公共区', '图书馆外公共区': '图书馆外公共区',
+    },
+    dlCategory: '类别', dlCourse: '课程代码', dlEdition: '版次', dlArea: '交接区域',
+    dlSeller: '发布者', dlReview: '审核状态', approved: '已通过（图片 + 发布双审）',
+    defects: '瑕疵与成色', tradeRules: '交易规则',
+    rulesText: '确认卡锁定当前版本与价格，之后改价会生成新版本、需双方重确认。线下当面验货后再付款。',
+    contact: '联系卖家', contactWant: '我有这本，联系 TA',
+    bubbles: (title, area) => [
+      `你好，${title}还在的，可以面交。`,
+      `可以约在${area}吗？我先看看有没有缺页。`,
+      '没问题，我按实际成色说明，不隐瞒。',
+    ],
+    cardTitle: '交易确认卡 · 版本 v1',
+    steps: ['卖家生成确认卡', '买家接受并预约', '买家确认收到并付款', '卖家确认交付并收款'],
+    btns: ['生成确认卡', '接受并预约', '确认收到并付款', '卖家确认交付并收款', '已完成'],
+    tradeDone: '交易已完成。任一方可提交投诉，后台指派客服处理。',
+    tradeDoing: '每一步都会留痕，任一方可提交投诉并申请复核。',
+    rules: [
+      '只在校内公共区交接，不进入宿舍楼内。',
+      '如实填写瑕疵；隐瞒瑕疵会被下架并计入记录。',
+      '先审图片、再审发布；两审通过才公开。',
+      '交易确认卡锁定版本与价格，线下当面验货后再付款。',
+      '买家确认收到并付款、卖家确认交付收款，交易才算完成。',
+    ],
+    about: '闲龙是一个校园内的二手与求购工具：让教材和宿舍闲置在同校同学之间流转，而不是散落在几十个微信群里。本页是可点开的 H5 演示镜像，真实作品是原生微信小程序。',
+    err: (m) => '请填写：' + m.join('、'),
+    f: { title: '标题', price: '价格', defects: '瑕疵与成色' },
+  },
+  en: {
+    free: 'Free', budget: (a, b) => `Budget ${a}–${b}`,
+    type: { TEXTBOOK: 'Textbook', DORM: 'Dorm item', WANT: 'Wanted' },
+    tag: { 教材: 'Textbook', 宿舍整理: 'Dorm clear-out', 求购: 'Wanted' },
+    area: {
+      '上园公共区': 'Upper common area', '下园公共区': 'Lower common area',
+      '图书馆外公共区': 'Outside the library',
+    },
+    dlCategory: 'Category', dlCourse: 'Course code', dlEdition: 'Edition', dlArea: 'Hand-over area',
+    dlSeller: 'Seller', dlReview: 'Review', approved: 'Approved (image + post review)',
+    defects: 'Defects & condition', tradeRules: 'Trade rules',
+    rulesText: 'The confirmation card locks the current edition and price; changing the price creates a new version that both sides must confirm again. Inspect the item in person before paying.',
+    contact: 'Contact seller', contactWant: 'I have this one — contact them',
+    bubbles: (title, area) => [
+      `Hi, ${title} is still available — we can meet on campus.`,
+      `Shall we meet at ${area}? I'd like to check for missing pages first.`,
+      'Sure. I describe the real condition, no hiding.',
+    ],
+    cardTitle: 'Trade confirmation card · v1',
+    steps: [
+      'Seller issues the card', 'Buyer accepts and books',
+      'Buyer confirms receipt and pays', 'Seller confirms hand-over and payment',
+    ],
+    btns: ['Generate card', 'Accept and book', 'Confirm receipt and pay', 'Seller: confirm hand-over', 'Completed'],
+    tradeDone: 'Trade complete. Either side may file a complaint; support will pick it up.',
+    tradeDoing: 'Every step is on record; either side can file a complaint and request a review.',
+    rules: [
+      'Hand over at campus common areas only; never inside dorm buildings.',
+      'Describe defects honestly; hidden defects get the listing taken down.',
+      'Images are reviewed first, then the post; only then does it go public.',
+      'The confirmation card locks the edition and price. Inspect in person before paying.',
+      'The trade completes only when the buyer confirms receipt and payment and the seller confirms hand-over and payment.',
+    ],
+    about: 'Xianlong is a campus marketplace for second-hand textbooks and dorm items, so they circulate within the same school instead of scattering across dozens of WeChat groups. This page is a clickable H5 mirror; the real product is a native WeChat Mini Program.',
+    err: (m) => 'Please fill in: ' + m.join(', '),
+    f: { title: 'title', price: 'price', defects: 'defects & condition' },
+  },
+};
+
+let LANG = 'zh';
 const state = { type: 'ALL', area: 'ALL', q: '', current: 'home', listing: null };
 
 /* ---------- 工具 ---------- */
+const t = () => T[LANG];
 const yuan = (c) => '¥' + (c / 100).toFixed(c % 100 ? 2 : 0);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const titleOf = (it) => (LANG === 'en' ? it.en : it.title);
+const subOf = (it) => (LANG === 'en' ? it.title : it.en);
+const areaOf = (it) => t().area[it.area] || it.area;
+const ownerOf = (it) => (LANG === 'en' ? it.ownerEn : it.owner);
+const editionOf = (it) => (LANG === 'en' ? it.editionEn : it.edition);
+const defectsOf = (it) => (LANG === 'en' ? it.defectsEn : it.defects);
+const priceOf = (it) => (it.type === 'WANT'
+  ? t().budget(yuan(it.budgetMin), yuan(it.budgetMax))
+  : (it.priceCent === 0 ? t().free : yuan(it.priceCent)));
+
+/* ---------- 语言 ---------- */
+function applyStatic() {
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-CN';
+  $$('[data-zh]').forEach((el) => {
+    const v = LANG === 'en' ? el.dataset.en : el.dataset.zh;
+    if (v != null) el.innerHTML = v;
+  });
+  $$('[data-zh-ph]').forEach((el) => {
+    el.placeholder = LANG === 'en' ? el.dataset.enPh : el.dataset.zhPh;
+  });
+  $('#rules').innerHTML = t().rules.map((r) => `<li>${esc(r)}</li>`).join('');
+  $('#about-text').textContent = t().about;
+}
+
+function setLang(l) {
+  LANG = l;
+  applyStatic();
+  renderList();
+  if (state.listing && state.current === 'detail') {
+    const id = state.listing.id;
+    openDetail(id, true);
+  } else if (state.current === 'chat') {
+    renderChat();
+  }
+}
 
 /* ---------- 路由 ---------- */
 function nav(screen) {
@@ -66,102 +183,91 @@ function renderList() {
     return (it.title + ' ' + it.en + ' ' + it.course).toLowerCase().includes(q);
   });
 
-  $('#list').innerHTML = rows.map((it) => {
-    const price = it.type === 'WANT'
-      ? `预算 ${yuan(it.budgetMin)}–${yuan(it.budgetMax)}`
-      : (it.priceCent === 0 ? '免费赠送' : yuan(it.priceCent));
-    return `
-      <button class="card" data-id="${it.id}">
-        <div class="card-top">
-          <div class="card-title">${esc(it.title)}</div>
-          <div class="price">${price}</div>
-        </div>
-        <div class="card-sub">${esc(it.en)}${it.course ? ' · ' + it.course : ''}</div>
-        <div class="tags">
-          <span class="tag ${it.type === 'WANT' ? 'want' : ''}">${esc(it.tag)}</span>
-          <span class="tag">${esc(it.area)}</span>
-          ${it.edition ? `<span class="tag">${esc(it.edition)}</span>` : ''}
-        </div>
-      </button>`;
-  }).join('');
+  $('#list').innerHTML = rows.map((it) => `
+    <button class="card" data-id="${it.id}">
+      <div class="card-top">
+        <div class="card-title">${esc(titleOf(it))}</div>
+        <div class="price">${priceOf(it)}</div>
+      </div>
+      <div class="card-sub">${esc(subOf(it))}${it.course ? ' · ' + it.course : ''}</div>
+      <div class="tags">
+        <span class="tag ${it.type === 'WANT' ? 'want' : ''}">${esc(t().tag[it.tag] || it.tag)}</span>
+        <span class="tag">${esc(areaOf(it))}</span>
+        ${it.edition ? `<span class="tag">${esc(editionOf(it))}</span>` : ''}
+      </div>
+    </button>`).join('');
 
   $('#empty').hidden = rows.length > 0;
   $$('#list .card').forEach((b) => b.addEventListener('click', () => openDetail(b.dataset.id)));
 }
 
-function openDetail(id) {
+function openDetail(id, keepScreen) {
   const it = LISTINGS.find((x) => x.id === id);
   if (!it) return;
   state.listing = it;
-  const price = it.type === 'WANT'
-    ? `预算 ${yuan(it.budgetMin)}–${yuan(it.budgetMax)}`
-    : (it.priceCent === 0 ? '免费赠送' : yuan(it.priceCent));
 
   $('#detail-body').innerHTML = `
     <div class="card-top" style="margin-top:6px">
       <div>
-        <div class="card-title" style="font-size:17px">${esc(it.title)}</div>
-        <div class="card-sub">${esc(it.en)}</div>
+        <div class="card-title" style="font-size:17px">${esc(titleOf(it))}</div>
+        <div class="card-sub">${esc(subOf(it))}</div>
       </div>
-      <div class="price" style="font-size:17px">${price}</div>
+      <div class="price" style="font-size:17px">${priceOf(it)}</div>
     </div>
 
     <dl class="dl">
-      <div class="dl-row"><dt>类别</dt><dd>${it.type === 'WANT' ? '求购' : it.type === 'TEXTBOOK' ? '教材' : '宿舍用品'}</dd></div>
-      <div class="dl-row"><dt>课程代码</dt><dd>${it.course || '—'}</dd></div>
-      <div class="dl-row"><dt>版次</dt><dd>${it.edition || '—'}</dd></div>
-      <div class="dl-row"><dt>交接区域</dt><dd>${esc(it.area)}</dd></div>
-      <div class="dl-row"><dt>发布者</dt><dd>${esc(it.owner)}</dd></div>
-      <div class="dl-row"><dt>审核状态</dt><dd>已通过（图片 + 发布双审）</dd></div>
+      <div class="dl-row"><dt>${t().dlCategory}</dt><dd>${esc(t().type[it.type])}</dd></div>
+      <div class="dl-row"><dt>${t().dlCourse}</dt><dd>${it.course || '—'}</dd></div>
+      <div class="dl-row"><dt>${t().dlEdition}</dt><dd>${it.edition ? esc(editionOf(it)) : '—'}</dd></div>
+      <div class="dl-row"><dt>${t().dlArea}</dt><dd>${esc(areaOf(it))}</dd></div>
+      <div class="dl-row"><dt>${t().dlSeller}</dt><dd>${esc(ownerOf(it))}</dd></div>
+      <div class="dl-row"><dt>${t().dlReview}</dt><dd>${t().approved}</dd></div>
     </dl>
 
-    <h3 class="sec">瑕疵与成色</h3>
-    <p class="hint">${esc(it.defects)}</p>
+    <h3 class="sec">${t().defects}</h3>
+    <p class="hint">${esc(defectsOf(it))}</p>
 
-    <h3 class="sec">交易规则</h3>
-    <p class="hint">确认卡锁定当前版本与价格，之后改价会生成新版本、需双方重确认。线下当面验货后再付款。</p>
+    <h3 class="sec">${t().tradeRules}</h3>
+    <p class="hint">${t().rulesText}</p>
 
-    <button class="primary" id="contact">${it.type === 'WANT' ? '我有这本，联系 TA' : '联系卖家'}</button>
+    <button class="primary" id="contact">${it.type === 'WANT' ? t().contactWant : t().contact}</button>
   `;
-  $('#contact').addEventListener('click', () => { nav('chat'); setTrade(0); });
-  nav('detail');
+  $('#contact').addEventListener('click', () => { state.listing = it; tradeStep = 0; renderChat(); nav('chat'); });
+  if (!keepScreen) nav('detail');
 }
 
 /* ---------- 交易流程 ---------- */
-const STEPS = ['卖家生成确认卡', '买家接受并预约', '买家确认收到并付款', '卖家确认交付并收款'];
 let tradeStep = 0;
 
-function setTrade(step) {
-  tradeStep = step;
+function renderChat() {
   const it = state.listing || LISTINGS[0];
-  $('#chat-title').textContent = it.owner;
+  $('#chat-title').textContent = ownerOf(it);
+
+  const b = t().bubbles(titleOf(it), areaOf(it));
   $('#bubbles').innerHTML = `
-    <div class="bub them">你好，${esc(it.title)}还在的，可以面交。</div>
-    <div class="bub me">可以约在${esc(it.area)}吗？我先看看有没有缺页。</div>
-    <div class="bub them">没问题，我按实际成色说明，不隐瞒。</div>`;
+    <div class="bub them">${esc(b[0])}</div>
+    <div class="bub me">${esc(b[1])}</div>
+    <div class="bub them">${esc(b[2])}</div>`;
 
   const done = (i) => (i < tradeStep ? 'done' : '');
-  const btn = [
-    '生成确认卡', '接受并预约', '确认收到并付款', '卖家确认交付并收款', '已完成',
-  ][tradeStep];
 
   $('#trade-box').innerHTML = `
-    <h4>交易确认卡 · 版本 v1</h4>
+    <h4>${t().cardTitle}</h4>
     <div class="card-sub" style="margin-bottom:10px">
-      ${esc(it.title)} · ${it.type === 'WANT' ? '求购' : (it.priceCent === 0 ? '免费赠送' : yuan(it.priceCent))} · ${esc(it.area)}
+      ${esc(titleOf(it))} · ${priceOf(it)} · ${esc(areaOf(it))}
     </div>
     <ul class="steps">
-      ${STEPS.map((s, i) => `<li class="${done(i)}"><span class="mk">✓</span><span>${s}</span></li>`).join('')}
+      ${t().steps.map((s, i) => `<li class="${done(i)}"><span class="mk">✓</span><span>${esc(s)}</span></li>`).join('')}
     </ul>
-    <button class="primary" id="trade-next" ${tradeStep > 3 ? 'disabled' : ''}>${btn}</button>
-    <p class="hint" style="margin-bottom:0">${tradeStep >= 4 ? '交易已完成。任一方可提交投诉，后台指派客服处理。' : '每一步都会留痕，任一方可提交投诉并申请复核。'}</p>
+    <button class="primary" id="trade-next" ${tradeStep > 3 ? 'disabled' : ''}>${t().btns[tradeStep]}</button>
+    <p class="hint" style="margin-bottom:0">${tradeStep >= 4 ? t().tradeDone : t().tradeDoing}</p>
   `;
 
   const next = $('#trade-next');
-  if (next && tradeStep <= 3) {
-    next.addEventListener('click', () => setTrade(tradeStep + 1));
-  }
+  if (next && tradeStep <= 3) next.addEventListener('click', () => { tradeStep += 1; renderChat(); });
 }
+
+function setTrade(step) { tradeStep = step; renderChat(); }
 
 /* ---------- 发布表单 ---------- */
 $('#pub-form').addEventListener('submit', (e) => {
@@ -172,7 +278,7 @@ $('#pub-form').addEventListener('submit', (e) => {
   const miss = need.filter((k) => !String(f.get(k) || '').trim());
   if (miss.length) {
     err.hidden = false;
-    err.textContent = '请填写：' + miss.map((m) => ({ title: '标题', price: '价格', defects: '瑕疵与成色' }[m])).join('、');
+    err.textContent = t().err(miss.map((m) => t().f[m]));
     return;
   }
   err.hidden = true;
@@ -205,10 +311,13 @@ $('#q').addEventListener('input', (e) => { state.q = e.target.value; renderList(
 
 $$('[data-open-chat]').forEach((b) => b.addEventListener('click', () => {
   state.listing = LISTINGS[0];
-  nav('chat');
   setTrade(1);
+  nav('chat');
 }));
 
+$('#lang').addEventListener('click', () => setLang(LANG === 'zh' ? 'en' : 'zh'));
+
 /* ---------- 启动 ---------- */
+applyStatic();
 renderList();
 nav('home');

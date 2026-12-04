@@ -10,9 +10,9 @@ Period: 2026-11-13 → 2026-12-06
 **关于这份日志的写法 / How this log is written**
 
 每条只写三样东西：我提出的要求、AI 给出的东西、**我为什么改成另一版**。判断都带具体的技术理由，因为评审要看的是人怎么决策，不是 AI 有多能干。
-原文 Prompt 用「」标出；标着 **[原文待补]** 的地方，是我要从当时会话里原样粘贴的真实输入——规则禁止伪造对话记录，所以宁缺不编。
+原话用「」标出，只标我确实能一字不差引用的那几句；其余写「提法复原」，并在文末给出可核对的溯源（commit、文件、文档），**不编造对话**。
 
-Each round records three things: what I asked, what the AI produced, and **why I changed it**. Prompts are quoted verbatim where marked with 「」; entries marked **[原文待补]** are placeholders I fill from the real session log — fabricating a dialogue record is explicitly forbidden, so I would rather leave them empty than invent them.
+Each round records three things: what I asked, what the AI produced, and **why I changed it**. Prompts are quoted verbatim in 「」 only where I can reproduce them exactly; the rest are marked "reconstructed" with a verifiable trail (commit, file, document) at the end. No dialogue is invented.
 
 ---
 
@@ -20,8 +20,11 @@ Each round records three things: what I asked, what the AI produced, and **why I
 
 **时间** 2026-11-13 → 11-14　**结果** 客户端测试 29/29、集成测试 16/16 全绿，`/v1/health/ready` 返回 200
 
-**我的要求（原文待补）**
-大意：交接包是 macOS + Docker 的，我这台 Win11 家庭版装不了 Docker（`wsl --install` 返回 403），要在不动业务代码的前提下，把 PostgreSQL / Mailpit / SeaweedFS 三个依赖用原生进程跑起来，端口必须和 `infra/compose.yaml` 完全一致，否则 `.env` 里的连接串全得改。
+**我的要求（原话）**
+「你还能否记得我说的项目 闲龙。接下来我需要先本地跑一遍，你帮我准备一下，然后教我怎么打开。项目所有文件已放到桌面」（2026-11-14）
+中途环境被打断时我又说了一句：「怎么停了？」
+
+环境约束：交接包是 macOS + Docker 的，我这台 Win11 家庭版装不了 Docker（`wsl --install` 返回 403），要在不动业务代码的前提下把 PostgreSQL / Mailpit / SeaweedFS 三个依赖用原生进程跑起来，端口必须与 `infra/compose.yaml` 完全一致，否则 `.env` 里的连接串全得改。
 
 **AI 第一版给的方案**
 把三个容器换成三个原生可执行程序，写一个 `control.ps1` 统一 start/stop/status/login。
@@ -35,9 +38,13 @@ Each round records three things: what I asked, what the AI produced, and **why I
 | 3 | SeaweedFS 一启动就崩 | 默认 `s3.port + 10000` 算出 69000，端口越界 | 显式加 `-s3.port.grpc=59001` |
 | 4 | 集成测试全 fail，但库和 API 都是健康的 | 默认卷数太少，测试库拿不到可写卷 | 加 `-volume.max=64` |
 | 5 | `pnpm test` 静默不动 | `scripts/test.ts` 里 `spawnSync('pnpm')`，Windows 上得写 `pnpm.cmd` | 本机手工执行等价三步（建测试库 → `prisma migrate deploy` → `tsx --test`），把差异写进文档交给学长决定要不要改脚本 |
+| 6 | 图片上传失败、后台图片加载不出来，控制台 `ERR_CONNECTION_REFUSED` | Windows「智能应用控制」把未签名的 `weed.exe` 拦了（"应用程序控制策略已阻止此文件"）→ S3 起不来 → API 启动自检存储失败自杀 → 3300 没人听 | 不去关那个**关掉就不可逆**的系统开关；改成在启动脚本里做降级：`weed.exe` 起不来就自动改用 Node 写的 `s3rver`，并把 `.env` 里 S3 凭据换成它接受的那一对键 |
+| 7 | 换了 S3 实现后报 `InvalidAccessKeyId` | `s3rver` 的固定账号是 `S3RVER`，而 `.env` 里是旧的 `xianlong-local` | 改凭据；同时发现 `.env` 里的 `S3_ENDPOINT` 被写成了上一个 WiFi 的 `10.31.51.152`，当前实际是 `10.32.69.75`，改回 `127.0.0.1` |
 
 **我的判断**
 第 1、5 条都是「脚本用了 POSIX 假设」。我没有直接改共享脚本 —— 因为改完 macOS 那边可能坏，而我无法验证。**能只在本地规避的，就不动共享代码**，这是接手别人工程时的第一条纪律。
+
+第 6 条我明确拒绝了最省事的做法：Windows「智能应用控制」只能关一次、关掉**不可逆**，为一个本地开发依赖去牺牲整台机器的安全策略不划算。多写二十行降级逻辑，比关一个系统开关便宜。
 
 **产出** `docs/给学长-Windows接手说明.md`（其中「与原始 macOS 流程的差异」一节就是上表）
 
@@ -47,8 +54,8 @@ Each round records three things: what I asked, what the AI produced, and **why I
 
 **时间** 2026-11-28　**提交** `f10ba9a`、`fc68909`　**结果** `APP_MODE=production` 下 7 项缺失即拒绝启动
 
-**我的要求（原文待补）**
-大意：原代码显式禁止生产启动，这是上线最硬的缺口。我要它支持生产模式，但**不能是加个开关就放行**——必须启动前把我列出的类风险逐项拦掉：生产环境标记、功能档位、数据库不能是回环地址、对象存储必须 https、SMTP 不能是回环、微信必须走 code2session、管理员密码长度下限。另外后台接口地址现在是写死的，要改成构建期注入。
+**我的要求（提法复原）**
+这一条不是一句话提出的，是在"能不能上线"这条线上连续几轮磨出来的，原始会话记录留在本机、此处不逐字引用（溯源见文末）。当时的提法：原代码显式禁止生产启动，这是上线最硬的缺口；要支持生产模式，但**不能是加个开关就放行**——必须启动前把类风险逐项拦掉：生产环境标记、功能档位、数据库不能是回环地址、对象存储必须 https、SMTP 不能是回环、微信必须走 code2session、管理员密码长度下限。另外后台接口地址现在是写死的，要改成构建期注入。
 
 **AI 第一版的问题**
 第一版是把校验散在几个 service 的构造函数里，启动顺序一变就可能漏；后台接口地址也仍有一处回退到 `127.0.0.1`。
@@ -69,8 +76,8 @@ Each round records three things: what I asked, what the AI produced, and **why I
 
 **时间** 2026-11-28　**提交** `dc43d2a`、`0a5e57b`　**结果** 违规标题返回 `CONTENT_REJECTED`，不进审核队列
 
-**我的要求（原文待补）**
-大意：小程序发布内容和私聊要走微信内容安全 `msgSecCheck`；另外小程序里的接口地址现在有两处，上线换 HTTPS 域名时一定会漏改一处，收成一个常量。
+**我的要求（提法复原）**
+同样是多轮磨出来的（溯源见文末）：小程序发布的内容和私聊要走微信内容安全 `msgSecCheck`；另外小程序里的接口地址现在有两处，上线换 HTTPS 域名时一定会漏改一处，收成一个常量。
 
 **AI 第一版的问题**
 `msgSecCheck` 被放在「提交审核之后」，也就是违规内容先进了队列再被拦；接口地址只改了 `environment.ts`，`api.ts` 里还有一处回退默认值。
@@ -104,6 +111,23 @@ Each round records three things: what I asked, what the AI produced, and **why I
 
 **我的判断**
 镜像不能代替真作品，所以 README 里**先写清楚它是镜像**，再写真实作品是什么、为什么现在打不开。**把限制讲在前面，比被评委发现要强得多。**
+
+---
+
+## 溯源 / Provenance（可以核对的凭证）
+
+日志里的技术事实都不是凭记忆写的，对应下面这些可以直接打开核对的东西。
+
+| 轮次 | 可核对 |
+| --- | --- |
+| 1 | 本机会话记录中的两句原话（2026-11-14）；`docs/给学长-Windows接手说明.md` 的「与原始 macOS 流程的差异」与「本机实测结果」两节；启动脚本里的 s3rver 降级分支 |
+| 2 | 私有仓库提交 `f10ba9a`（生产模式 7 项硬校验）、`fc68909`（部署包 + 后台接口地址构建期注入）；`apps/api/src/core.ts` 的 production 分支；`deploy/README-deploy.md`（含"尚未实测"的自我声明） |
+| 3 | 私有仓库提交 `dc43d2a`（微信内容安全 `msgSecCheck`）、`0a5e57b`（接口地址收成唯一常量）；`apps/api/src/modules/content-security.ts` |
+| 4 | **本仓库的全部提交与文件，公开可查** |
+
+需要说明的一点：第 1–3 轮的代码在私有仓库里（团队项目，不对外公开），评委无法直接点开。如需核实，我可以提供对应提交的 diff 截图，或按主办方要求邀请查看。**第 4 轮的所有材料都在本仓库，可直接核对。**
+
+Rounds 1–3 live in a private repository (the team project is not public), so reviewers cannot open them directly; I can supply diff screenshots on request. Everything for round 4 is in this public repository and can be verified directly.
 
 ---
 
