@@ -79,13 +79,21 @@ const T = {
     rulesText: '确认卡锁定当前版本与价格，之后改价会生成新版本、需双方重确认。线下当面验货后再付款。',
     contact: '联系卖家', contactWant: '我有这本，联系 TA',
     bubbles: (title, area) => [
-      `你好，${title}还在的，可以面交。`,
-      `可以约在${area}吗？我先看看有没有缺页。`,
-      '没问题，我按实际成色说明，不隐瞒。',
+      { text: `你好，${title}还在的，可以面交。`, time: '14:02', mine: false },
+      { text: `可以约在${area}吗？我先看看有没有缺页。`, time: '14:05', mine: true, read: true },
+      { text: '没问题，我按实际成色说明，不隐瞒。', time: '14:06', mine: false },
     ],
     cardTitle: '交易确认卡 · 版本 v1',
-    steps: ['卖家生成确认卡', '买家接受并预约', '买家确认收到并付款', '卖家确认交付并收款'],
+    steps: [
+      { who: '卖家', text: '生成确认卡', hint: '卖家把版本、价格和交接地点写进卡片；写进去之后，价格就不再临时改。' },
+      { who: '买家', text: '接受并预约', hint: '先核对卡片上的信息与实物一致，再选一个见面时间。' },
+      { who: '买家', text: '确认收到并付款', hint: '当面验完货再点付款；没验货不要点。' },
+      { who: '卖家', text: '确认交付并收款', hint: '卖家确认已交付并收款，这笔交易才算结束。' },
+    ],
     btns: ['生成确认卡', '接受并预约', '确认收到并付款', '卖家确认交付并收款', '已完成'],
+    nowStep: (i, n, who, hint) => `现在这一步（${i} / ${n}）：${who} —— ${hint}`,
+    readMark: '已读', sentMark: '已送达',
+    legend: (seller) => `卖家 = ${seller}　买家 = 我`,
     tradeDone: '交易已完成。任一方可提交投诉，后台指派客服处理。',
     tradeDoing: '每一步都会留痕，任一方可提交投诉并申请复核。',
     rules: [
@@ -113,16 +121,21 @@ const T = {
     rulesText: 'The confirmation card locks the current edition and price; changing the price creates a new version that both sides must confirm again. Inspect the item in person before paying.',
     contact: 'Contact seller', contactWant: 'I have this one — contact them',
     bubbles: (title, area) => [
-      `Hi, ${title} is still available — we can meet on campus.`,
-      `Shall we meet at ${area}? I'd like to check for missing pages first.`,
-      'Sure. I describe the real condition, no hiding.',
+      { text: `Hi, ${title} is still available — we can meet on campus.`, time: '14:02', mine: false },
+      { text: `Shall we meet at ${area}? I'd like to check for missing pages first.`, time: '14:05', mine: true, read: true },
+      { text: 'Sure. I describe the real condition, no hiding.', time: '14:06', mine: false },
     ],
     cardTitle: 'Trade confirmation card · v1',
     steps: [
-      'Seller issues the card', 'Buyer accepts and books',
-      'Buyer confirms receipt and pays', 'Seller confirms hand-over and payment',
+      { who: 'Seller', text: 'issues the card', hint: 'The seller puts the edition, price and meeting spot on the card; once written, the price stops moving.' },
+      { who: 'Buyer', text: 'accepts and books', hint: 'Check that the card matches the item, then pick a time to meet.' },
+      { who: 'Buyer', text: 'confirms receipt and pays', hint: 'Inspect the item in person first; only then pay.' },
+      { who: 'Seller', text: 'confirms hand-over and payment', hint: 'The trade closes when the seller confirms hand-over and payment.' },
     ],
     btns: ['Generate card', 'Accept and book', 'Confirm receipt and pay', 'Seller: confirm hand-over', 'Completed'],
+    nowStep: (i, n, who, hint) => `Step ${i} of ${n} — ${who}: ${hint}`,
+    readMark: 'Read', sentMark: 'Sent',
+    legend: (seller) => `Seller = ${seller}　Buyer = me`,
     tradeDone: 'Trade complete. Either side may file a complaint; support will pick it up.',
     tradeDoing: 'Every step is on record; either side can file a complaint and request a review.',
     rules: [
@@ -268,23 +281,31 @@ function renderChat() {
   $('#chat-title').textContent = ownerOf(it);
 
   const b = t().bubbles(titleOf(it), areaOf(it));
-  $('#bubbles').innerHTML = `
-    <div class="bub them">${esc(b[0])}</div>
-    <div class="bub me">${esc(b[1])}</div>
-    <div class="bub them">${esc(b[2])}</div>`;
+  $('#bubbles').innerHTML = b.map((m) => `
+    <div class="bub ${m.mine ? 'me' : 'them'}">
+      <div class="bub-text">${esc(m.text)}</div>
+      <div class="bub-meta">${m.time}${m.mine ? ' · ' + (m.read ? t().readMark : t().sentMark) : ''}</div>
+    </div>`).join('');
 
-  const done = (i) => (i < tradeStep ? 'done' : '');
+  const steps = t().steps;
+  const cur = Math.min(tradeStep, steps.length - 1);
 
   $('#trade-box').innerHTML = `
     <h4>${t().cardTitle}</h4>
-    <div class="card-sub" style="margin-bottom:10px">
+    <div class="card-sub" style="margin-bottom:2px">
       ${esc(titleOf(it))} · ${priceOf(it)} · ${esc(areaOf(it))}
     </div>
+    <div class="legend">${esc(t().legend(ownerOf(it)))}</div>
     <ul class="steps">
-      ${t().steps.map((s, i) => `<li class="${done(i)}"><span class="mk">✓</span><span>${esc(s)}</span></li>`).join('')}
+      ${steps.map((s, i) => `
+        <li class="${i < tradeStep ? 'done' : ''} ${i === tradeStep ? 'cur' : ''}">
+          <span class="mk">✓</span>
+          <span class="step-body"><b class="who">${esc(s.who)}</b>${esc(s.text)}</span>
+        </li>`).join('')}
     </ul>
+    <div class="now">${esc(tradeStep <= 3 ? t().nowStep(tradeStep + 1, steps.length, steps[tradeStep].who, steps[tradeStep].hint) : t().tradeDone)}</div>
     <button class="primary" id="trade-next" ${tradeStep > 3 ? 'disabled' : ''}>${t().btns[tradeStep]}</button>
-    <p class="hint" style="margin-bottom:0">${tradeStep >= 4 ? t().tradeDone : t().tradeDoing}</p>
+    <p class="hint" style="margin-bottom:0">${t().tradeDoing}</p>
   `;
 
   const next = $('#trade-next');
