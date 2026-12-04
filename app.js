@@ -84,6 +84,7 @@ const T = {
       { text: '没问题，我按实际成色说明，不隐瞒。', time: '14:06', mine: false },
     ],
     cardTitle: '交易确认卡 · 版本 v1',
+    cardIntro: '这是一张双方都能看见的交易备忘：写清卖什么、多少钱、在哪交，以及现在轮到谁做什么。点下面按钮走过四步，交易才结束。',
     steps: [
       { who: '卖家', text: '生成确认卡', hint: '卖家把版本、价格和交接地点写进卡片；写进去之后，价格就不再临时改。' },
       { who: '买家', text: '接受并预约', hint: '先核对卡片上的信息与实物一致，再选一个见面时间。' },
@@ -126,6 +127,7 @@ const T = {
       { text: 'Sure. I describe the real condition, no hiding.', time: '14:06', mine: false },
     ],
     cardTitle: 'Trade confirmation card · v1',
+    cardIntro: 'A shared receipt both sides can see: what is being sold, for how much, where to meet — and whose turn it is now. Four steps, then the trade closes.',
     steps: [
       { who: 'Seller', text: 'issues the card', hint: 'The seller puts the edition, price and meeting spot on the card; once written, the price stops moving.' },
       { who: 'Buyer', text: 'accepts and books', hint: 'Check that the card matches the item, then pick a time to meet.' },
@@ -296,6 +298,7 @@ function renderChat() {
       ${esc(titleOf(it))} · ${priceOf(it)} · ${esc(areaOf(it))}
     </div>
     <div class="legend">${esc(t().legend(ownerOf(it)))}</div>
+    <p class="card-intro">${esc(t().cardIntro)}</p>
     <ul class="steps">
       ${steps.map((s, i) => `
         <li class="${i < tradeStep ? 'done' : ''} ${i === tradeStep ? 'cur' : ''}">
