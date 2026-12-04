@@ -62,7 +62,7 @@ The real product is a native WeChat Mini Program (4 main pages + 9 sub-package p
 
 **如实说明项目基础 / Disclosed project basis（重要）**
 
-这个工程不是比赛期间从零开始的，必须在开头说清楚：
+本作品由**两人团队**提交：bybybye317-source（工程发起人）与 GKU-0101（本人）。这个工程不是比赛期间从零开始的，必须在开头说清楚：
 
 | 阶段 | 时间 | 谁做的 |
 | --- | --- | --- |
@@ -73,7 +73,9 @@ The real product is a native WeChat Mini Program (4 main pages + 9 sub-package p
 
 小程序主体：**本人注册**（AppID `wxe4a06e50a8a66dc2`，个人主体）。工程配置里仍保留开发期使用的候选号 `wx31ad9cfa94275690`，正式联调前会替换为上式——真实微信登录本身尚未验收，因此本作品按「未上线」申报。
 
-比赛期内（11/23 起）本人完成的是上表后两行。前两行是团队既有基础，不计入本人比赛期工作量，但也不隐瞒——规则要求如实说明已有项目基础与外部协助。
+比赛期内（11/23 起）由本人完成上表后两行；前两行是团队既有基础。两人都在报名表上署名——把分工写清楚不是为了把已有成果说成自己的，而是让评审能判断谁做了什么，规则也要求如实说明已有项目基础与外部协助。
+
+This is a **two-person team** submission: bybybye317-source (project initiator) and GKU-0101 (the author of this repository). The P0 build was completed before the competition window; the Windows hand-over, production hardening, content-security integration and all competition materials were done by the author during the window. Both members are credited on the entry form.
 
 **English**
 
@@ -93,12 +95,12 @@ The real product is a native WeChat Mini Program (4 main pages + 9 sub-package p
 
 | 项 | 内容 |
 | --- | --- |
-| 用户 | 【待填：年级/专业 + 一句描述，如「大一，同专业同学」。已征得同意记录反馈，不公开姓名】 |
-| 时间 | 【待填：2026-12-04】 |
-| 使用方式 | 【待填：如「微信里直接点链接，自己点了约 5 分钟，没人在旁边教」】 |
+| 用户 | 大一，SME 学院学生（已征得同意记录反馈，不公开姓名） |
+| 时间 | 2026-12-04 |
+| 使用方式 | 自己用**手机**点开链接，全程约 5 分钟，没有人在旁边教 |
 | 原话 | 「我去还挺强」「那个发布页面得加个附图吧」「没实物有点搞感觉」「毕竟买东西不附图有点搞」「不过其他都行，模式很像咸鱼」「保障可以的」 |
 | 我发现的问题 | 发布页只让人填文字，列表和详情也都没有实物图。二手交易里"没有照片"是不可接受的——真实小程序本来就有「图片审核 → 发布审核」两级流程，镜像却没把图片这一环做出来，等于丢掉了产品最关键的一步。 |
-| 我的改动 | ① 发布页新增「附图 *（至少一张）」，一张都没有就直接拦下提交；② 列表每条加缩略图、详情加大图；③ 给没有照片的人一个「用一张示例图」按钮，方便评委和试用人 3 秒走完流程；④ 图片只在本页预览，不上传任何服务器。改动已上线。 |
+| 我的改动 | ① 发布页新增「附图 *（至少一张）」，一张都没有就直接拦下提交；② 列表每条加缩略图、详情加大图；③ 给没有照片的人一个「用一张示例图」按钮，方便评委和试用人 3 秒走完流程；④ 图片只在本页预览，不上传任何服务器。**镜像已上线**。<br>同时回到真实工程核对：服务端 `/listings/:id/publish` 本来就有这条硬校验（`assetIds` 为空返回 `INVALID_LISTING`），但小程序要等发布失败才知道，于是给发布页加了提交前拦截（分支 `feat/publish-photo-and-credit`）。 |
 
 ### 反馈 2 / Feedback 2
 
