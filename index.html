@@ -79,6 +79,13 @@
           <label><span data-zh="课程代码" data-en="Course code">课程代码</span><input name="course" data-zh-ph="例如 MAT1001（非教材可留空）" data-en-ph="e.g. MAT1001 (optional)" placeholder="例如 MAT1001（非教材可留空）" /></label>
           <label><span data-zh="版次" data-en="Edition">版次</span><input name="edition" data-zh-ph="例如 第8版" data-en-ph="e.g. 8th ed." placeholder="例如 第8版" /></label>
           <label><span data-zh="瑕疵与成色 *" data-en="Defects &amp; condition *">瑕疵与成色 *</span><textarea name="defects" rows="2" data-zh-ph="如实说明缺页、笔记、折痕，这是本站的硬规则" data-en-ph="State missing pages, notes, creases honestly — this is a hard rule here" placeholder="如实说明缺页、笔记、折痕，这是本站的硬规则"></textarea></label>
+          <div class="field">
+            <div class="field-label" data-zh="附图 *（至少一张）" data-en="Photos * (at least one)">附图 *（至少一张）</div>
+            <input type="file" id="imgs" accept="image/*" multiple class="file" />
+            <div class="uploads" id="uploads"></div>
+            <button type="button" class="ghost" id="use-sample" data-zh="没有照片？用一张示例图" data-en="No photo? Use a sample image">没有照片？用一张示例图</button>
+            <p class="hint" style="margin:2px 0 0" data-zh="照片只在本页预览，不会上传到任何服务器。" data-en="Photos are previewed on this page only; nothing is uploaded.">照片只在本页预览，不会上传到任何服务器。</p>
+          </div>
           <label><span data-zh="交接区域 *" data-en="Hand-over area *">交接区域 *</span>
             <select name="area">
               <option data-zh="上园公共区" data-en="Upper common area">上园公共区</option>

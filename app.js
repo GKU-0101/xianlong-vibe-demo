@@ -46,6 +46,25 @@ const LISTINGS = [
   },
 ];
 
+/* 自绘缩略图（内联 SVG，不用任何外部素材，也不发网络请求） */
+const ART = {
+  TEXTBOOK: '<rect x="26" y="24" width="44" height="50" rx="4" fill="#fff" stroke="#245943" stroke-width="3"/><line x1="34" y1="38" x2="62" y2="38" stroke="#245943" stroke-width="3"/><line x1="34" y1="48" x2="56" y2="48" stroke="#9fb59c" stroke-width="3"/><line x1="34" y1="58" x2="52" y2="58" stroke="#9fb59c" stroke-width="3"/>',
+  DORM: '<path d="M38 44 L58 44 L64 26 L32 26 Z" fill="#fff" stroke="#245943" stroke-width="3"/><line x1="48" y1="44" x2="48" y2="68" stroke="#245943" stroke-width="3"/><line x1="36" y1="70" x2="60" y2="70" stroke="#245943" stroke-width="3"/>',
+  WANT: '<circle cx="48" cy="46" r="20" fill="#fff" stroke="#245943" stroke-width="3"/><line x1="48" y1="36" x2="48" y2="56" stroke="#245943" stroke-width="3"/><line x1="38" y1="46" x2="58" y2="46" stroke="#245943" stroke-width="3"/>',
+};
+const ART_BG = { TEXTBOOK: '#e7efe4', DORM: '#f2ece0', WANT: '#eae6f0' };
+
+function art(kind) {
+  const k = ART[kind] ? kind : 'TEXTBOOK';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">`
+    + `<rect width="96" height="96" rx="14" fill="${ART_BG[k]}"/>${ART[k]}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+LISTINGS.forEach((it) => {
+  it.img = it.type === 'DORM' ? art(it.id === 'l4' ? 'DORM' : 'DORM') : art(it.type);
+});
+
 const T = {
   zh: {
     free: '免费赠送', budget: (a, b) => `预算 ${a}–${b}`,
@@ -78,7 +97,7 @@ const T = {
     ],
     about: '闲龙是一个校园内的二手与求购工具：让教材和宿舍闲置在同校同学之间流转，而不是散落在几十个微信群里。本页是可点开的 H5 演示镜像，真实作品是原生微信小程序。',
     err: (m) => '请填写：' + m.join('、'),
-    f: { title: '标题', price: '价格', defects: '瑕疵与成色' },
+    f: { title: '标题', price: '价格', defects: '瑕疵与成色', photos: '至少一张附图' },
   },
   en: {
     free: 'Free', budget: (a, b) => `Budget ${a}–${b}`,
@@ -115,7 +134,7 @@ const T = {
     ],
     about: 'Xianlong is a campus marketplace for second-hand textbooks and dorm items, so they circulate within the same school instead of scattering across dozens of WeChat groups. This page is a clickable H5 mirror; the real product is a native WeChat Mini Program.',
     err: (m) => 'Please fill in: ' + m.join(', '),
-    f: { title: 'title', price: 'price', defects: 'defects & condition' },
+    f: { title: 'title', price: 'price', defects: 'defects & condition', photos: 'at least one photo' },
   },
 };
 
@@ -184,16 +203,19 @@ function renderList() {
   });
 
   $('#list').innerHTML = rows.map((it) => `
-    <button class="card" data-id="${it.id}">
-      <div class="card-top">
-        <div class="card-title">${esc(titleOf(it))}</div>
-        <div class="price">${priceOf(it)}</div>
-      </div>
-      <div class="card-sub">${esc(subOf(it))}${it.course ? ' · ' + it.course : ''}</div>
-      <div class="tags">
-        <span class="tag ${it.type === 'WANT' ? 'want' : ''}">${esc(t().tag[it.tag] || it.tag)}</span>
-        <span class="tag">${esc(areaOf(it))}</span>
-        ${it.edition ? `<span class="tag">${esc(editionOf(it))}</span>` : ''}
+    <button class="card item" data-id="${it.id}">
+      <img class="thumb" src="${it.img}" alt="" />
+      <div class="body">
+        <div class="card-top">
+          <div class="card-title">${esc(titleOf(it))}</div>
+          <div class="price">${priceOf(it)}</div>
+        </div>
+        <div class="card-sub">${esc(subOf(it))}${it.course ? ' · ' + it.course : ''}</div>
+        <div class="tags">
+          <span class="tag ${it.type === 'WANT' ? 'want' : ''}">${esc(t().tag[it.tag] || it.tag)}</span>
+          <span class="tag">${esc(areaOf(it))}</span>
+          ${it.edition ? `<span class="tag">${esc(editionOf(it))}</span>` : ''}
+        </div>
       </div>
     </button>`).join('');
 
@@ -214,6 +236,8 @@ function openDetail(id, keepScreen) {
       </div>
       <div class="price" style="font-size:17px">${priceOf(it)}</div>
     </div>
+
+    <img class="detail-img" src="${it.img}" alt="" />
 
     <dl class="dl">
       <div class="dl-row"><dt>${t().dlCategory}</dt><dd>${esc(t().type[it.type])}</dd></div>
@@ -269,6 +293,25 @@ function renderChat() {
 
 function setTrade(step) { tradeStep = step; renderChat(); }
 
+/* ---------- 附图（本地预览，不上传） ---------- */
+const PHOTOS = [];
+function renderUploads() {
+  $('#uploads').innerHTML = PHOTOS.map((src) => `<img src="${src}" alt="" />`).join('');
+}
+$('#imgs').addEventListener('change', (e) => {
+  Array.from(e.target.files || []).forEach((file) => {
+    const r = new FileReader();
+    r.onload = () => { PHOTOS.push(r.result); renderUploads(); };
+    r.readAsDataURL(file);
+  });
+  e.target.value = '';
+});
+$('#use-sample').addEventListener('click', () => {
+  const pick = LISTINGS[0].img;
+  if (!PHOTOS.includes(pick)) PHOTOS.push(pick);
+  renderUploads();
+});
+
 /* ---------- 发布表单 ---------- */
 $('#pub-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -276,6 +319,7 @@ $('#pub-form').addEventListener('submit', (e) => {
   const err = $('#pub-err');
   const need = ['title', 'price', 'defects'];
   const miss = need.filter((k) => !String(f.get(k) || '').trim());
+  if (!PHOTOS.length) miss.push('photos');
   if (miss.length) {
     err.hidden = false;
     err.textContent = t().err(miss.map((m) => t().f[m]));
