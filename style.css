@@ -132,8 +132,11 @@ textarea{resize:vertical}
 
 /* ---------- 消息 / 交易 ---------- */
 .conv{display:flex; justify-content:space-between; align-items:center; gap:10px}
+.conv-main{flex:1 1 auto;min-width:0}
+.conv-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:0 0 auto}
+.conv-time{font-size:11px;color:var(--muted)}
 .badge{
-  background:var(--accent); color:#fff; font-size:11px; min-width:18px;
+  background:#c0392b; color:#fff; font-size:11px; min-width:18px;
   height:18px; border-radius:9px; display:grid; place-items:center; padding:0 5px;
 }
 .dot{width:8px; height:8px; border-radius:50%; background:var(--line)}
@@ -196,7 +199,14 @@ textarea{resize:vertical}
 .tab{
   flex:1; padding:11px 0 13px; border:none; background:none; cursor:pointer;
   font-size:12px; color:var(--muted); font-family:inherit;
+  display:flex; align-items:center; justify-content:center; gap:4px;
 }
+.tab-badge{
+  font-style:normal; background:#c0392b; color:#fff; font-size:10px; line-height:1;
+  min-width:15px; height:15px; border-radius:8px; display:inline-grid;
+  place-items:center; padding:0 4px; font-weight:600;
+}
+.tab-badge[hidden]{display:none}
 .tab.selected{color:var(--accent); font-weight:650}
 
 /* ---------- 右侧说明 ---------- */

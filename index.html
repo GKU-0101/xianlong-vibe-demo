@@ -106,22 +106,7 @@
       <!-- ============ 消息 ============ -->
       <section class="screen" data-screen="messages" hidden>
         <h2 class="page-title" data-zh="消息" data-en="Messages">消息</h2>
-        <div class="cards">
-          <button class="card conv" data-open-chat="1">
-            <div>
-              <div class="card-title" data-zh="阿晴 · 开发卖家" data-en="A-Qing · demo seller">阿晴 · 开发卖家</div>
-              <div class="card-sub" data-zh="微积分教材 · 第八版 — 可以约在图书馆外吗？" data-en="Calculus, 8th ed. — can we meet outside the library?">微积分教材 · 第八版 — 可以约在图书馆外吗？</div>
-            </div>
-            <div class="badge">1</div>
-          </button>
-          <button class="card conv" data-open-chat="2">
-            <div>
-              <div class="card-title" data-zh="小周 · 开发买家" data-en="Xiao Zhou · demo buyer">小周 · 开发买家</div>
-              <div class="card-sub" data-zh="收纳篮 · 免费赠送 — 明天下午我过来拿" data-en="Storage basket · free — I'll pick it up tomorrow afternoon">收纳篮 · 免费赠送 — 明天下午我过来拿</div>
-            </div>
-            <div class="dot"></div>
-          </button>
-        </div>
+        <div class="cards" id="convs"></div>
       </section>
 
       <!-- ============ 聊天 / 交易 ============ -->
@@ -130,6 +115,8 @@
         <h2 class="page-title" id="chat-title">阿晴 · 开发卖家</h2>
         <div class="bubbles" id="bubbles"></div>
         <div class="trade-box" id="trade-box"></div>
+        <button class="ghost" id="restart" data-zh="↺ 从第一步重来一遍" data-en="↺ Restart from step 1">↺ 从第一步重来一遍</button>
+        <p class="hint" style="text-align:center" data-zh="想彻底重置？刷新页面即可" data-en="Want a full reset? Just refresh the page">想彻底重置？刷新页面即可</p>
       </section>
 
       <!-- ============ 我的 ============ -->
@@ -184,10 +171,10 @@
 
     <!-- Tab bar -->
     <nav class="tabbar" id="tabbar">
-      <button class="tab selected" data-nav="home" data-zh="首页" data-en="Home">首页</button>
-      <button class="tab" data-nav="publish" data-zh="发布" data-en="Post">发布</button>
-      <button class="tab" data-nav="messages" data-zh="消息" data-en="Messages">消息</button>
-      <button class="tab" data-nav="me" data-zh="我的" data-en="Me">我的</button>
+      <button class="tab selected" data-nav="home"><span data-zh="首页" data-en="Home">首页</span></button>
+      <button class="tab" data-nav="publish"><span data-zh="发布" data-en="Post">发布</span></button>
+      <button class="tab" data-nav="messages"><span data-zh="消息" data-en="Messages">消息</span><i class="tab-badge" id="tab-badge" hidden>1</i></button>
+      <button class="tab" data-nav="me"><span data-zh="我的" data-en="Me">我的</span></button>
     </nav>
   </div>
 

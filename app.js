@@ -65,6 +65,58 @@ LISTINGS.forEach((it) => {
   it.img = it.type === 'DORM' ? art(it.id === 'l4' ? 'DORM' : 'DORM') : art(it.type);
 });
 
+/* 会话列表：unread 决定底栏红点与卡片上的数字 */
+const CONVS = [
+  {
+    id: 'c1', listing: 'l1', unread: 1,
+    timeZh: '14:06', timeEn: '14:06',
+    nameZh: '阿晴 · 开发卖家', nameEn: 'A-Qing · demo seller',
+    prevZh: '微积分教材 · 第八版 — 可以约在图书馆外吗？',
+    prevEn: 'Calculus, 8th ed. — can we meet outside the library?',
+  },
+  {
+    id: 'c2', listing: 'l4', unread: 0,
+    timeZh: '昨天', timeEn: 'Yesterday',
+    nameZh: '小周 · 开发买家', nameEn: 'Xiao Zhou · demo buyer',
+    prevZh: '收纳篮 · 免费赠送 — 明天下午我过来拿',
+    prevEn: 'Storage basket · free — picking it up tomorrow afternoon',
+  },
+];
+
+function updateTabBadge() {
+  const n = CONVS.reduce((s, c) => s + c.unread, 0);
+  const el = $('#tab-badge');
+  if (!el) return;
+  el.hidden = n === 0;
+  el.textContent = n > 9 ? '9+' : String(n);
+}
+
+function renderConvs() {
+  $('#convs').innerHTML = CONVS.map((c) => `
+    <button class="card conv" data-conv="${c.id}">
+      <div class="conv-main">
+        <div class="card-title">${esc(LANG === 'en' ? c.nameEn : c.nameZh)}</div>
+        <div class="card-sub">${esc(LANG === 'en' ? c.prevEn : c.prevZh)}</div>
+      </div>
+      <div class="conv-right">
+        <span class="conv-time">${esc(LANG === 'en' ? c.timeEn : c.timeZh)}</span>
+        ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}
+      </div>
+    </button>`).join('');
+  $$('#convs .conv').forEach((b) => b.addEventListener('click', () => openConv(b.dataset.conv)));
+  updateTabBadge();
+}
+
+function openConv(id) {
+  const c = CONVS.find((x) => x.id === id) || CONVS[0];
+  c.unread = 0;
+  state.listing = LISTINGS.find((l) => l.id === c.listing) || LISTINGS[0];
+  tradeStep = 0;
+  renderConvs();
+  renderChat();
+  nav('chat');
+}
+
 const T = {
   zh: {
     free: '免费赠送', budget: (a, b) => `预算 ${a}–${b}`,
@@ -191,6 +243,7 @@ function setLang(l) {
   LANG = l;
   applyStatic();
   renderList();
+  renderConvs();
   if (state.listing && state.current === 'detail') {
     const id = state.listing.id;
     openDetail(id, true);
@@ -377,15 +430,14 @@ $$('#area-tabs .chip').forEach((c) => c.addEventListener('click', () => {
 
 $('#q').addEventListener('input', (e) => { state.q = e.target.value; renderList(); });
 
-$$('[data-open-chat]').forEach((b) => b.addEventListener('click', () => {
-  state.listing = LISTINGS[0];
-  setTrade(1);
-  nav('chat');
-}));
+$$('[data-open-chat]').forEach((b) => b.addEventListener('click', () => openConv('c1')));
+
+$('#restart').addEventListener('click', () => { tradeStep = 0; renderChat(); });
 
 $('#lang').addEventListener('click', () => setLang(LANG === 'zh' ? 'en' : 'zh'));
 
 /* ---------- 启动 ---------- */
 applyStatic();
 renderList();
+renderConvs();
 nav('home');
