@@ -30,20 +30,28 @@
 **中文**
 1. 打开 https://gku-0101.github.io/xianlong-vibe-demo/ ，页面上是一个可以直接点的手机界面。
 2. 首页：用「教材 / 宿舍 / 求购」和「上园 / 下园 / 图书馆外」筛选，或直接搜索 `MAT1001`。点任意一张卡片进入详情。
-3. 详情页：看课程代码、版次、交接区域和**瑕疵说明**。点「联系卖家」跳到聊天，一路点下去可以走完「生成确认卡 → 接受并预约 → 买家确认收到并付款 → 卖家确认交付并收款」。
-4. 「发布」页：试着不填瑕疵说明、也不选图片直接提交，两样都会被拦下——这是本站的硬规则，不是 bug。没有照片可点「用一张示例图」继续。
-5. 「我的 → 帮助与交易守则」里有完整规则和署名页。
-6. 手机右上角点 **EN**，整个界面切成英文；再点一次回中文（交易进行到一半也能切，状态保留）。
-7. 底部「消息」上有个红色数字，是未读条数；点进去就清零。**想重放演示**：在聊天页点最下面的「↺ 从第一步重来一遍」，或者直接刷新页面彻底重置。
+3. 详情页：看课程代码、版次、交接区域和**瑕疵说明**。点「联系卖家」进入对话。
+4. **交易确认卡由卖家发起**。先点底部「我的」→「当前身份」切成 **卖家（阿晴）**；回到对话，底部会出现「发起交易确认卡」。点开是**独立的一屏**（不打断对话）：写清成交价、交接地点、瑕疵说明，外加双方各一条承诺。点「发出给买家」。
+5. 切回 **买家（小林）**，回到同一段对话：会多出一条系统消息和一张**卡片气泡**（状态「待买家确认」）。点气泡进入同一屏 →「确认接受」。
+6. 成交：买家点「我确认已验货并付款」，卖家点「我确认已交付并收款」——**两边都点过才变「交易已完成」**。任一方都能「取消这次交易」，取消会在对话里留一条记录。
+7. 「发布」页：试着不填瑕疵说明、也不选图片直接提交，两样都会被拦下——这是本站的硬规则，不是 bug。没有照片可点「用一张示例图」继续。
+8. 「我的 → 帮助与交易守则」里有完整规则和署名页。
+9. 手机右上角点 **EN**，整个界面切成英文；再点一次回中文（交易进行到一半也能切，状态保留）。
+10. 底部「消息」上有个红色数字，是未读条数；点进去就清零。**想重放演示**：「我的 → 账号与环境设置」里点「↺ 重置整个演示」，或直接刷新页面。
 
 不需要登录，不需要演示账号。这是纯前端镜像，不发起任何网络请求，不上传任何数据。
 
 **English**
 1. Open https://gku-0101.github.io/xianlong-vibe-demo/ — a clickable phone interface.
 2. Home: filter by textbook / dorm / wanted and by campus area, or search `MAT1001`, then tap any card.
-3. Detail: course code, edition, hand-over area and the **defect statement**. Tap "Contact seller" to open the chat and walk the whole trade: generate confirmation card → accept and book → buyer confirms receipt and pays → seller confirms hand-over and payment.
-4. Publish: submit without the defect statement and it is rejected — that is a hard rule of the product, not a bug.
-5. "Me → Help and trade rules" holds the full rules and the credit block.
+3. Detail: course code, edition, hand-over area and the **defect statement**. Tap "Contact seller" to open the chat.
+4. **The seller issues the confirmation card.** Go to "Me → Acting as" and switch to **Seller (A-Qing)**; back in the chat, an "Issue a confirmation card" button appears. It opens its **own screen** (the chat is not disturbed): agreed price, meeting spot, the defect statement, plus one promise from each side. Tap "Send to buyer".
+5. Switch back to **Buyer (Xiao Lin)**: the same chat now shows a system line and a **card bubble** ("Awaiting buyer"). Tap it → "Accept".
+6. To close: the buyer taps "I inspected and paid", the seller taps "I handed over and got paid" — **both must tap before it becomes "Completed"**. Either side can cancel, which leaves a record in the chat.
+7. Publish: submit without the defect statement and without a photo and both are rejected — hard rules of the product, not bugs.
+8. "Me → Help and trade rules" holds the full rules and the credit block.
+9. Switch language with **EN** at the top right; mid-trade switching keeps the state.
+10. The number on the "Messages" tab is the unread count; it clears when you open the chat. To replay the demo: "Me → Account & environment → Reset the whole demo", or just refresh the page.
 
 No sign-in, no demo account. It is a static front-end mirror: no network requests, no data leaves the page.
 
@@ -148,6 +156,6 @@ All listings, users, chats and trades in the mirror are fictional seed data. The
 | --- | --- |
 | `index.html` `style.css` `app.js` | H5 演示镜像（单页，无依赖，无网络请求，中英双语） |
 | `README.md` | 本文件（中英双语） |
-| `AI-COLLABORATION-LOG.md` | AI 协作日志，6 轮迭代 + 溯源 |
+| `AI-COLLABORATION-LOG.md` | AI 协作日志，7 轮迭代 + 溯源 |
 | `docs/RECORDING-SCRIPT.md` | 1 分钟演示录屏分镜脚本 |
 | `docs/SUBMISSION-CHECKLIST.md` | 提交前核对表 |

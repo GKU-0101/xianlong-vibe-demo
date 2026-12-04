@@ -1,6 +1,7 @@
 /* 闲龙 H5 演示镜像 —— 纯前端，无任何网络请求。
    物品/用户/交易均来自 database/seed.ts 的虚构种子，仅用于演示。
-   中英双语：静态文案走 data-zh / data-en，动态文案走 T[lang]。 */
+   中英双语：静态文案走 data-zh / data-en，动态文案走 T[lang]。
+   交易确认卡：卖家发起（独立一屏），买家确认；双方各确认一次才完成。 */
 
 const LISTINGS = [
   {
@@ -46,7 +47,7 @@ const LISTINGS = [
   },
 ];
 
-/* 自绘缩略图（内联 SVG，不用任何外部素材，也不发网络请求） */
+/* 自绘缩略图（内联 SVG，不用外部素材，不发网络请求） */
 const ART = {
   TEXTBOOK: '<rect x="26" y="24" width="44" height="50" rx="4" fill="#fff" stroke="#245943" stroke-width="3"/><line x1="34" y1="38" x2="62" y2="38" stroke="#245943" stroke-width="3"/><line x1="34" y1="48" x2="56" y2="48" stroke="#9fb59c" stroke-width="3"/><line x1="34" y1="58" x2="52" y2="58" stroke="#9fb59c" stroke-width="3"/>',
   DORM: '<path d="M38 44 L58 44 L64 26 L32 26 Z" fill="#fff" stroke="#245943" stroke-width="3"/><line x1="48" y1="44" x2="48" y2="68" stroke="#245943" stroke-width="3"/><line x1="36" y1="70" x2="60" y2="70" stroke="#245943" stroke-width="3"/>',
@@ -61,11 +62,8 @@ function art(kind) {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
-LISTINGS.forEach((it) => {
-  it.img = it.type === 'DORM' ? art(it.id === 'l4' ? 'DORM' : 'DORM') : art(it.type);
-});
+LISTINGS.forEach((it) => { it.img = art(it.type); });
 
-/* 会话列表：unread 决定底栏红点与卡片上的数字 */
 const CONVS = [
   {
     id: 'c1', listing: 'l1', unread: 1,
@@ -83,40 +81,7 @@ const CONVS = [
   },
 ];
 
-function updateTabBadge() {
-  const n = CONVS.reduce((s, c) => s + c.unread, 0);
-  const el = $('#tab-badge');
-  if (!el) return;
-  el.hidden = n === 0;
-  el.textContent = n > 9 ? '9+' : String(n);
-}
-
-function renderConvs() {
-  $('#convs').innerHTML = CONVS.map((c) => `
-    <button class="card conv" data-conv="${c.id}">
-      <div class="conv-main">
-        <div class="card-title">${esc(LANG === 'en' ? c.nameEn : c.nameZh)}</div>
-        <div class="card-sub">${esc(LANG === 'en' ? c.prevEn : c.prevZh)}</div>
-      </div>
-      <div class="conv-right">
-        <span class="conv-time">${esc(LANG === 'en' ? c.timeEn : c.timeZh)}</span>
-        ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}
-      </div>
-    </button>`).join('');
-  $$('#convs .conv').forEach((b) => b.addEventListener('click', () => openConv(b.dataset.conv)));
-  updateTabBadge();
-}
-
-function openConv(id) {
-  const c = CONVS.find((x) => x.id === id) || CONVS[0];
-  c.unread = 0;
-  state.listing = LISTINGS.find((l) => l.id === c.listing) || LISTINGS[0];
-  tradeStep = 0;
-  renderConvs();
-  renderChat();
-  nav('chat');
-}
-
+/* ---------- 文案 ---------- */
 const T = {
   zh: {
     free: '免费赠送', budget: (a, b) => `预算 ${a}–${b}`,
@@ -128,33 +93,50 @@ const T = {
     dlCategory: '类别', dlCourse: '课程代码', dlEdition: '版次', dlArea: '交接区域',
     dlSeller: '发布者', dlReview: '审核状态', approved: '已通过（图片 + 发布双审）',
     defects: '瑕疵与成色', tradeRules: '交易规则',
-    rulesText: '确认卡锁定当前版本与价格，之后改价会生成新版本、需双方重确认。线下当面验货后再付款。',
+    rulesText: '确认卡由卖家发起、锁住价格与地点；买家确认后双方按卡执行。当面验货再付款，任一方都能取消。',
     contact: '联系卖家', contactWant: '我有这本，联系 TA',
     bubbles: (title, area) => [
       { text: `你好，${title}还在的，可以面交。`, time: '14:02', mine: false },
       { text: `可以约在${area}吗？我先看看有没有缺页。`, time: '14:05', mine: true, read: true },
       { text: '没问题，我按实际成色说明，不隐瞒。', time: '14:06', mine: false },
     ],
-    cardTitle: '交易确认卡 · 版本 v1',
-    cardIntro: '这是一张双方都能看见的交易备忘：写清卖什么、多少钱、在哪交，以及现在轮到谁做什么。点下面按钮走过四步，交易才结束。',
-    steps: [
-      { who: '卖家', text: '生成确认卡', hint: '卖家把版本、价格和交接地点写进卡片；写进去之后，价格就不再临时改。' },
-      { who: '买家', text: '接受并预约', hint: '先核对卡片上的信息与实物一致，再选一个见面时间。' },
-      { who: '买家', text: '确认收到并付款', hint: '当面验完货再点付款；没验货不要点。' },
-      { who: '卖家', text: '确认交付并收款', hint: '卖家确认已交付并收款，这笔交易才算结束。' },
-    ],
-    btns: ['生成确认卡', '接受并预约', '确认收到并付款', '卖家确认交付并收款', '已完成'],
-    nowStep: (i, n, who, hint) => `现在这一步（${i} / ${n}）：${who} —— ${hint}`,
+    roleHint: (r) => (r === 'seller' ? '你正在以「卖家」身份演示，只有卖家能发起确认卡' : '你正在以「买家」身份演示，确认卡由卖家发起'),
+    meBuyer: '小林 · 开发买家', meSeller: '阿晴 · 开发卖家',
+    cardTitle: '交易确认卡',
+    cardNone: '还没有确认卡。',
+    cardNoneSeller: '聊得差不多了，就把条件写成一张确认卡发给买家 —— 价格、地点、瑕疵一次写清，之后谁都不能改口。',
+    cardNoneBuyer: '等卖家发起确认卡。卡来了会在对话里冒出来。',
+    issueBtn: '发起交易确认卡',
+    openBtn: '打开这张确认卡',
+    issueCta: '发出给买家',
+    acceptCta: '确认接受',
+    backChat: '先不确认，回到对话',
+    cancelCta: '取消这次交易',
+    withdrawCta: '撤回这张卡',
+    buyerPayCta: '我确认已验货并付款',
+    sellerDoneCta: '我确认已交付并收款',
+    statusPending: '待买家确认', statusConfirmed: '已确认 · 待交接', statusDone: '交易已完成', statusCancelled: '已取消',
+    termsPrice: '成交价', termsArea: '交接地点', termsDefects: '瑕疵说明（卖家承诺）',
+    sellerPromise: '卖家承诺：实物与描述一致，缺页、划痕、笔记都已如实写在上面。',
+    buyerPromise: '买家承诺：当面验货后付款，不事后压价、不无故不赴约。',
+    buyerPromiseNote: '两条都写了，这张卡才对双方都有约束力 —— 不只是给卖家免责。',
+    timeline: '进度',
+    tlIssue: '卖家发起确认卡', tlAccept: '买家确认接受', tlBuyer: '买家确认已验货并付款', tlSeller: '卖家确认已交付并收款',
+    sysIssue: (who) => `${who} 发起了一张交易确认卡`,
+    sysAccept: '买家已确认，双方按卡执行',
+    sysDone: '双方都已确认，交易完成',
+    sysCancel: (who) => `${who} 取消了这次交易`,
+    cardTip: '确认卡是独立的一屏，看完点返回就回到对话，聊天记录不受影响。',
+    whoBuyer: '买家', whoSeller: '卖家',
+    restartBtn: '↺ 重置整个演示',
     readMark: '已读', sentMark: '已送达',
-    legend: (seller) => `卖家 = ${seller}　买家 = 我`,
-    tradeDone: '交易已完成。任一方可提交投诉，后台指派客服处理。',
-    tradeDoing: '每一步都会留痕，任一方可提交投诉并申请复核。',
     rules: [
       '只在校内公共区交接，不进入宿舍楼内。',
       '如实填写瑕疵；隐瞒瑕疵会被下架并计入记录。',
       '先审图片、再审发布；两审通过才公开。',
-      '交易确认卡锁定版本与价格，线下当面验货后再付款。',
-      '买家确认收到并付款、卖家确认交付收款，交易才算完成。',
+      '确认卡由卖家发起、写清价格与地点；买家确认后双方按卡执行。',
+      '买家确认已验货并付款、卖家确认已交付并收款，交易才算完成。',
+      '任一方都能取消；取消会在对话里留一条记录。',
     ],
     about: '闲龙是一个校园内的二手与求购工具：让教材和宿舍闲置在同校同学之间流转，而不是散落在几十个微信群里。本页是可点开的 H5 演示镜像，真实作品是原生微信小程序。',
     err: (m) => '请填写：' + m.join('、'),
@@ -171,33 +153,50 @@ const T = {
     dlCategory: 'Category', dlCourse: 'Course code', dlEdition: 'Edition', dlArea: 'Hand-over area',
     dlSeller: 'Seller', dlReview: 'Review', approved: 'Approved (image + post review)',
     defects: 'Defects & condition', tradeRules: 'Trade rules',
-    rulesText: 'The confirmation card locks the current edition and price; changing the price creates a new version that both sides must confirm again. Inspect the item in person before paying.',
+    rulesText: 'The seller issues the card and locks the price and meeting spot; once the buyer accepts, both sides follow it. Inspect before paying, and either side can cancel.',
     contact: 'Contact seller', contactWant: 'I have this one — contact them',
     bubbles: (title, area) => [
       { text: `Hi, ${title} is still available — we can meet on campus.`, time: '14:02', mine: false },
       { text: `Shall we meet at ${area}? I'd like to check for missing pages first.`, time: '14:05', mine: true, read: true },
       { text: 'Sure. I describe the real condition, no hiding.', time: '14:06', mine: false },
     ],
-    cardTitle: 'Trade confirmation card · v1',
-    cardIntro: 'A shared receipt both sides can see: what is being sold, for how much, where to meet — and whose turn it is now. Four steps, then the trade closes.',
-    steps: [
-      { who: 'Seller', text: 'issues the card', hint: 'The seller puts the edition, price and meeting spot on the card; once written, the price stops moving.' },
-      { who: 'Buyer', text: 'accepts and books', hint: 'Check that the card matches the item, then pick a time to meet.' },
-      { who: 'Buyer', text: 'confirms receipt and pays', hint: 'Inspect the item in person first; only then pay.' },
-      { who: 'Seller', text: 'confirms hand-over and payment', hint: 'The trade closes when the seller confirms hand-over and payment.' },
-    ],
-    btns: ['Generate card', 'Accept and book', 'Confirm receipt and pay', 'Seller: confirm hand-over', 'Completed'],
-    nowStep: (i, n, who, hint) => `Step ${i} of ${n} — ${who}: ${hint}`,
+    roleHint: (r) => (r === 'seller' ? 'You are acting as the seller — only the seller can issue the card' : 'You are acting as the buyer — the seller issues the card'),
+    meBuyer: 'Xiao Lin · demo buyer', meSeller: 'A-Qing · demo seller',
+    cardTitle: 'Trade confirmation card',
+    cardNone: 'No card yet.',
+    cardNoneSeller: 'Once you have agreed in chat, turn the terms into a card and send it — price, place and defects in one place, so nothing can be renegotiated later.',
+    cardNoneBuyer: 'Waiting for the seller to issue a card. It will show up in the chat.',
+    issueBtn: 'Issue a confirmation card',
+    openBtn: 'Open this card',
+    issueCta: 'Send to buyer',
+    acceptCta: 'Accept',
+    backChat: 'Not now, back to chat',
+    cancelCta: 'Cancel this trade',
+    withdrawCta: 'Withdraw this card',
+    buyerPayCta: 'I inspected and paid',
+    sellerDoneCta: 'I handed over and got paid',
+    statusPending: 'Awaiting buyer', statusConfirmed: 'Confirmed · to hand over', statusDone: 'Completed', statusCancelled: 'Cancelled',
+    termsPrice: 'Agreed price', termsArea: 'Meeting spot', termsDefects: 'Defects (seller\'s statement)',
+    sellerPromise: 'Seller commits: the item matches the description; missing pages, scratches and notes are all stated above.',
+    buyerPromise: 'Buyer commits: inspect first, then pay; no renegotiating afterwards, no no-shows.',
+    buyerPromiseNote: 'Both promises are written down, so the card binds both sides — not just a disclaimer for the seller.',
+    timeline: 'Progress',
+    tlIssue: 'Seller issues the card', tlAccept: 'Buyer accepts', tlBuyer: 'Buyer confirms inspection and payment', tlSeller: 'Seller confirms hand-over and payment',
+    sysIssue: (who) => `${who} issued a trade confirmation card`,
+    sysAccept: 'Buyer accepted — both sides follow the card',
+    sysDone: 'Both sides confirmed — trade completed',
+    sysCancel: (who) => `${who} cancelled this trade`,
+    cardTip: 'The card is its own screen. Back out and the chat is exactly where you left it.',
+    whoBuyer: 'Buyer', whoSeller: 'Seller',
+    restartBtn: '↺ Reset the whole demo',
     readMark: 'Read', sentMark: 'Sent',
-    legend: (seller) => `Seller = ${seller}　Buyer = me`,
-    tradeDone: 'Trade complete. Either side may file a complaint; support will pick it up.',
-    tradeDoing: 'Every step is on record; either side can file a complaint and request a review.',
     rules: [
       'Hand over at campus common areas only; never inside dorm buildings.',
       'Describe defects honestly; hidden defects get the listing taken down.',
       'Images are reviewed first, then the post; only then does it go public.',
-      'The confirmation card locks the edition and price. Inspect in person before paying.',
-      'The trade completes only when the buyer confirms receipt and payment and the seller confirms hand-over and payment.',
+      'The seller issues the card with price and place; once the buyer accepts, both sides follow it.',
+      'The trade completes only when the buyer confirms inspection and payment and the seller confirms hand-over and payment.',
+      'Either side can cancel; a cancellation leaves a record in the chat.',
     ],
     about: 'Xianlong is a campus marketplace for second-hand textbooks and dorm items, so they circulate within the same school instead of scattering across dozens of WeChat groups. This page is a clickable H5 mirror; the real product is a native WeChat Mini Program.',
     err: (m) => 'Please fill in: ' + m.join(', '),
@@ -206,7 +205,11 @@ const T = {
 };
 
 let LANG = 'zh';
-const state = { type: 'ALL', area: 'ALL', q: '', current: 'home', listing: null };
+const state = {
+  type: 'ALL', area: 'ALL', q: '', current: 'home', listing: null,
+  role: 'buyer', conv: 'c1',
+};
+let CARD = null; // { status:'pending'|'confirmed'|'done'|'cancelled', priceCent, area, buyerDone, sellerDone, by, cancelledBy }
 
 /* ---------- 工具 ---------- */
 const t = () => T[LANG];
@@ -224,6 +227,9 @@ const defectsOf = (it) => (LANG === 'en' ? it.defectsEn : it.defects);
 const priceOf = (it) => (it.type === 'WANT'
   ? t().budget(yuan(it.budgetMin), yuan(it.budgetMax))
   : (it.priceCent === 0 ? t().free : yuan(it.priceCent)));
+const convById = (id) => CONVS.find((c) => c.id === id) || CONVS[0];
+const convListing = (c) => LISTINGS.find((l) => l.id === c.listing) || LISTINGS[0];
+const isSeller = () => state.role === 'seller';
 
 /* ---------- 语言 ---------- */
 function applyStatic() {
@@ -237,6 +243,8 @@ function applyStatic() {
   });
   $('#rules').innerHTML = t().rules.map((r) => `<li>${esc(r)}</li>`).join('');
   $('#about-text').textContent = t().about;
+  $('#me-name').textContent = isSeller() ? t().meSeller : t().meBuyer;
+  $('#me-avatar').textContent = isSeller() ? '晴' : '林';
 }
 
 function setLang(l) {
@@ -244,12 +252,10 @@ function setLang(l) {
   applyStatic();
   renderList();
   renderConvs();
-  if (state.listing && state.current === 'detail') {
-    const id = state.listing.id;
-    openDetail(id, true);
-  } else if (state.current === 'chat') {
-    renderChat();
-  }
+  renderMe();
+  if (state.current === 'detail' && state.listing) openDetail(state.listing.id, true);
+  if (state.current === 'chat') renderChat();
+  if (state.current === 'card') renderCard();
 }
 
 /* ---------- 路由 ---------- */
@@ -260,7 +266,7 @@ function nav(screen) {
   $('#viewport').scrollTop = 0;
 }
 
-/* ---------- 列表 ---------- */
+/* ---------- 首页 ---------- */
 function renderList() {
   const q = state.q.trim().toLowerCase();
   const rows = LISTINGS.filter((it) => {
@@ -324,51 +330,244 @@ function openDetail(id, keepScreen) {
 
     <button class="primary" id="contact">${it.type === 'WANT' ? t().contactWant : t().contact}</button>
   `;
-  $('#contact').addEventListener('click', () => { state.listing = it; tradeStep = 0; renderChat(); nav('chat'); });
+  $('#contact').addEventListener('click', () => {
+    state.listing = it;
+    state.conv = 'c1';
+    CONVS[0].unread = 0;
+    renderConvs();
+    renderChat();
+    nav('chat');
+  });
   if (!keepScreen) nav('detail');
 }
 
-/* ---------- 交易流程 ---------- */
-let tradeStep = 0;
+/* ---------- 消息列表 ---------- */
+function updateTabBadge() {
+  const n = CONVS.reduce((s, c) => s + c.unread, 0);
+  const el = $('#tab-badge');
+  if (!el) return;
+  el.hidden = n === 0;
+  el.textContent = n > 9 ? '9+' : String(n);
+}
+
+function renderConvs() {
+  $('#convs').innerHTML = CONVS.map((c) => `
+    <button class="card conv" data-conv="${c.id}">
+      <div class="conv-main">
+        <div class="card-title">${esc(LANG === 'en' ? c.nameEn : c.nameZh)}</div>
+        <div class="card-sub">${esc(LANG === 'en' ? c.prevEn : c.prevZh)}</div>
+      </div>
+      <div class="conv-right">
+        <span class="conv-time">${esc(LANG === 'en' ? c.timeEn : c.timeZh)}</span>
+        ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}
+      </div>
+    </button>`).join('');
+  $$('#convs .conv').forEach((b) => b.addEventListener('click', () => openConv(b.dataset.conv)));
+  updateTabBadge();
+}
+
+function openConv(id) {
+  const c = convById(id);
+  c.unread = 0;
+  state.conv = c.id;
+  state.listing = convListing(c);
+  renderConvs();
+  renderChat();
+  nav('chat');
+}
+
+/* ---------- 聊天 + 确认卡入口 ---------- */
+function cardStatusLabel() {
+  if (!CARD) return '';
+  return ({
+    pending: t().statusPending, confirmed: t().statusConfirmed,
+    done: t().statusDone, cancelled: t().statusCancelled,
+  })[CARD.status] || '';
+}
 
 function renderChat() {
-  const it = state.listing || LISTINGS[0];
-  $('#chat-title').textContent = ownerOf(it);
+  const c = convById(state.conv);
+  const it = convListing(c);
+  $('#chat-title').textContent = LANG === 'en' ? c.nameEn : c.nameZh;
+  $('#role-hint').textContent = t().roleHint(state.role);
 
+  // 气泡
   const b = t().bubbles(titleOf(it), areaOf(it));
-  $('#bubbles').innerHTML = b.map((m) => `
+  let html = b.map((m) => `
     <div class="bub ${m.mine ? 'me' : 'them'}">
       <div class="bub-text">${esc(m.text)}</div>
       <div class="bub-meta">${m.time}${m.mine ? ' · ' + (m.read ? t().readMark : t().sentMark) : ''}</div>
     </div>`).join('');
 
-  const steps = t().steps;
-  const cur = Math.min(tradeStep, steps.length - 1);
+  // 系统消息 + 卡片气泡
+  if (CARD && CARD.status !== 'cancelled') {
+    html += `<div class="sys">${esc(t().sysIssue(LANG === 'en' ? 'A-Qing' : '阿晴'))}</div>`;
+    html += `
+      <button class="card-msg" id="open-card">
+        <div class="cm-top">
+          <span class="cm-title">${esc(t().cardTitle)}</span>
+          <span class="cm-tag ${CARD.status === 'pending' ? 'wait' : ''}">${esc(cardStatusLabel())}</span>
+        </div>
+        <div class="cm-sub">${esc(titleOf(it))} · ${yuan(CARD.priceCent)} · ${esc(t().area[CARD.area] || CARD.area)}</div>
+        <div class="cm-open">${esc(t().openBtn)} →</div>
+      </button>`;
+    if (CARD.status === 'confirmed') html += `<div class="sys">${esc(t().sysAccept)}</div>`;
+    if (CARD.status === 'done') html += `<div class="sys">${esc(t().sysDone)}</div>`;
+  }
+  if (CARD && CARD.status === 'cancelled') {
+    html += `<div class="sys">${esc(t().sysCancel(LANG === 'en' ? (CARD.cancelledBy === 'seller' ? 'A-Qing' : 'You') : (CARD.cancelledBy === 'seller' ? '阿晴' : '你')))}</div>`;
+  }
 
-  $('#trade-box').innerHTML = `
-    <h4>${t().cardTitle}</h4>
-    <div class="card-sub" style="margin-bottom:2px">
-      ${esc(titleOf(it))} · ${priceOf(it)} · ${esc(areaOf(it))}
-    </div>
-    <div class="legend">${esc(t().legend(ownerOf(it)))}</div>
-    <p class="card-intro">${esc(t().cardIntro)}</p>
-    <ul class="steps">
-      ${steps.map((s, i) => `
-        <li class="${i < tradeStep ? 'done' : ''} ${i === tradeStep ? 'cur' : ''}">
-          <span class="mk">✓</span>
-          <span class="step-body"><b class="who">${esc(s.who)}</b>${esc(s.text)}</span>
-        </li>`).join('')}
-    </ul>
-    <div class="now">${esc(tradeStep <= 3 ? t().nowStep(tradeStep + 1, steps.length, steps[tradeStep].who, steps[tradeStep].hint) : t().tradeDone)}</div>
-    <button class="primary" id="trade-next" ${tradeStep > 3 ? 'disabled' : ''}>${t().btns[tradeStep]}</button>
-    <p class="hint" style="margin-bottom:0">${t().tradeDoing}</p>
-  `;
+  $('#bubbles').innerHTML = html;
+  const openBtn = $('#open-card');
+  if (openBtn) openBtn.addEventListener('click', () => { renderCard(); nav('card'); });
 
-  const next = $('#trade-next');
-  if (next && tradeStep <= 3) next.addEventListener('click', () => { tradeStep += 1; renderChat(); });
+  // 角色动作栏
+  const acts = [];
+  if (!CARD) {
+    if (isSeller()) acts.push(`<button class="primary" id="issue">${t().issueBtn}</button>`);
+    acts.push(`<p class="hint" style="margin:0">${esc(isSeller() ? t().cardNoneSeller : t().cardNoneBuyer)}</p>`);
+  } else if (CARD.status === 'pending') {
+    if (isSeller()) {
+      acts.push(`<button class="ghost" id="withdraw">${t().withdrawCta}</button>`);
+      acts.push(`<p class="hint" style="margin:0">${esc(t().statusPending)}</p>`);
+    } else {
+      acts.push(`<button class="primary" id="open-card-2">${t().openBtn}</button>`);
+    }
+  } else if (CARD.status === 'confirmed') {
+    if (isSeller()) {
+      acts.push(CARD.sellerDone
+        ? `<p class="hint" style="margin:0">${esc(t().whoSeller)} ✓</p>`
+        : `<button class="primary" id="sellerDone">${t().sellerDoneCta}</button>`);
+    } else {
+      acts.push(CARD.buyerDone
+        ? `<p class="hint" style="margin:0">${esc(t().whoBuyer)} ✓</p>`
+        : `<button class="primary" id="buyerDone">${t().buyerPayCta}</button>`);
+    }
+    acts.push(`<button class="ghost" id="cancel">${t().cancelCta}</button>`);
+  } else if (CARD.status === 'done') {
+    acts.push(`<p class="hint" style="margin:0">${esc(t().statusDone)}</p>`);
+  } else if (CARD.status === 'cancelled') {
+    acts.push(isSeller()
+      ? `<button class="primary" id="issue">${t().issueBtn}</button>`
+      : `<p class="hint" style="margin:0">${esc(t().statusCancelled)}</p>`);
+  }
+  $('#chat-actions').innerHTML = acts.join('');
+
+  // 绑定
+  const on = (id, fn) => { const el = $('#' + id); if (el) el.addEventListener('click', fn); };
+  on('issue', () => { renderCard(true); nav('card'); });
+  on('open-card-2', () => { renderCard(); nav('card'); });
+  on('withdraw', () => { CARD.status = 'cancelled'; CARD.cancelledBy = 'seller'; renderChat(); renderConvs(); });
+  on('cancel', () => { CARD.status = 'cancelled'; CARD.cancelledBy = state.role; renderChat(); });
+  on('buyerDone', () => { CARD.buyerDone = true; if (CARD.sellerDone) CARD.status = 'done'; renderChat(); });
+  on('sellerDone', () => { CARD.sellerDone = true; if (CARD.buyerDone) CARD.status = 'done'; renderChat(); });
 }
 
-function setTrade(step) { tradeStep = step; renderChat(); }
+/* ---------- 确认卡（独立一屏） ---------- */
+function renderCard(draft) {
+  const it = convListing(convById(state.conv));
+  $('#card-back').hidden = false;
+
+  // 无卡 + 卖家 + 草稿：编辑并发出
+  if (!CARD && (draft || isSeller())) {
+    $('#card-body').innerHTML = `
+      <h2 class="page-title">${esc(t().cardTitle)}</h2>
+      <p class="hint">${esc(t().cardNoneSeller)}</p>
+      <dl class="dl">
+        <div class="dl-row"><dt>${t().termsPrice}</dt><dd>${priceOf(it)}（${esc(it.title)}）</dd></div>
+        <div class="dl-row"><dt>${t().termsArea}</dt><dd>${esc(areaOf(it))}</dd></div>
+      </dl>
+      <div class="commit"><span class="k">${esc(t().whoSeller)}</span><span>${esc(t().sellerPromise)}</span></div>
+      <div class="commit"><span class="k kb">${esc(t().whoBuyer)}</span><span>${esc(t().buyerPromise)}</span></div>
+      <p class="note-soft">${esc(t().buyerPromiseNote)}</p>
+      <button class="primary" id="doIssue">${t().issueCta}</button>
+      <button class="ghost" id="doBack">${t().backChat}</button>
+    `;
+    $('#doIssue').addEventListener('click', () => {
+      CARD = { status: 'pending', priceCent: it.priceCent, area: it.area, buyerDone: false, sellerDone: false, by: 'seller' };
+      renderChat(); renderConvs(); nav('chat');
+    });
+    $('#doBack').addEventListener('click', () => nav('chat'));
+    return;
+  }
+
+  if (!CARD) {
+    $('#card-body').innerHTML = `
+      <h2 class="page-title">${esc(t().cardTitle)}</h2>
+      <p class="hint">${esc(t().cardNoneBuyer)}</p>
+      <button class="ghost" id="doBack">${t().backChat}</button>`;
+    $('#doBack').addEventListener('click', () => nav('chat'));
+    return;
+  }
+
+  const st = CARD.status;
+  const pill = `<span class="status-pill ${st === 'pending' ? 'wait' : st === 'done' ? 'done' : ''}">${esc(cardStatusLabel())}</span>`;
+  const steps = [
+    { label: t().tlIssue, ok: true },
+    { label: t().tlAccept, ok: st === 'confirmed' || st === 'done' },
+    { label: t().tlBuyer, ok: !!CARD.buyerDone },
+    { label: t().tlSeller, ok: !!CARD.sellerDone },
+  ];
+
+  let body = `
+    <h2 class="page-title">${esc(t().cardTitle)} ${pill}</h2>
+    <div class="card-sub" style="margin-bottom:10px">${esc(titleOf(it))} · ${esc(t().area[CARD.area] || CARD.area)}</div>
+    <dl class="dl">
+      <div class="dl-row"><dt>${t().termsPrice}</dt><dd><b>${yuan(CARD.priceCent)}</b></dd></div>
+      <div class="dl-row"><dt>${t().termsArea}</dt><dd>${esc(t().area[CARD.area] || CARD.area)}</dd></div>
+    </dl>
+    <h3 class="sec">${t().termsDefects}</h3>
+    <p class="hint">${esc(defectsOf(it))}</p>
+    <div class="commit"><span class="k">${esc(t().whoSeller)}</span><span>${esc(t().sellerPromise)}</span></div>
+    <div class="commit"><span class="k kb">${esc(t().whoBuyer)}</span><span>${esc(t().buyerPromise)}</span></div>
+    <p class="note-soft">${esc(t().buyerPromiseNote)}</p>
+    <h3 class="sec">${t().timeline}</h3>
+    <ul class="steps">
+      ${steps.map((s) => `<li class="${s.ok ? 'done' : ''}"><span class="mk">✓</span><span class="step-body">${esc(s.label)}</span></li>`).join('')}
+    </ul>
+    <p class="note-soft">${esc(t().cardTip)}</p>
+  `;
+
+  if (st === 'pending') {
+    if (isSeller()) {
+      body += `<button class="ghost" id="withdraw2">${t().withdrawCta}</button>`;
+    } else {
+      body += `<button class="primary" id="doAccept">${t().acceptCta}</button>
+               <button class="ghost" id="doBack">${t().backChat}</button>`;
+    }
+  } else if (st === 'confirmed') {
+    if (isSeller()) {
+      body += CARD.sellerDone
+        ? `<p class="hint">${esc(t().whoSeller)} ✓</p>`
+        : `<button class="primary" id="sellerDone2">${t().sellerDoneCta}</button>`;
+    } else {
+      body += CARD.buyerDone
+        ? `<p class="hint">${esc(t().whoBuyer)} ✓</p>`
+        : `<button class="primary" id="buyerDone2">${t().buyerPayCta}</button>`;
+    }
+    body += `<button class="ghost" id="cancel2">${t().cancelCta}</button>`;
+  } else if (st === 'done') {
+    body += `<p class="hint">${esc(t().statusDone)}</p>`;
+  }
+
+  $('#card-body').innerHTML = body;
+
+  const on = (id, fn) => { const el = $('#' + id); if (el) el.addEventListener('click', fn); };
+  on('doAccept', () => { CARD.status = 'confirmed'; renderChat(); renderCard(); });
+  on('doBack', () => nav('chat'));
+  on('withdraw2', () => { CARD.status = 'cancelled'; CARD.cancelledBy = 'seller'; renderChat(); renderCard(); });
+  on('cancel2', () => { CARD.status = 'cancelled'; CARD.cancelledBy = state.role; renderChat(); renderCard(); });
+  on('buyerDone2', () => { CARD.buyerDone = true; if (CARD.sellerDone) CARD.status = 'done'; renderChat(); renderCard(); });
+  on('sellerDone2', () => { CARD.sellerDone = true; if (CARD.buyerDone) CARD.status = 'done'; renderChat(); renderCard(); });
+}
+
+/* ---------- 我的 / 身份 ---------- */
+function renderMe() {
+  $$('#role-tabs .chip').forEach((c) => c.classList.toggle('selected', c.dataset.role === state.role));
+  $('#me-name').textContent = isSeller() ? t().meSeller : t().meBuyer;
+  $('#me-avatar').textContent = isSeller() ? '晴' : '林';
+}
 
 /* ---------- 附图（本地预览，不上传） ---------- */
 const PHOTOS = [];
@@ -410,10 +609,8 @@ $('#pub-form').addEventListener('submit', (e) => {
 /* ---------- 事件绑定 ---------- */
 $$('[data-nav]').forEach((b) => b.addEventListener('click', () => {
   nav(b.dataset.nav);
-  if (b.dataset.nav === 'publish') {
-    $('#pub-form').hidden = false;
-    $('#pub-ok').hidden = true;
-  }
+  if (b.dataset.nav === 'publish') { $('#pub-form').hidden = false; $('#pub-ok').hidden = true; }
+  if (b.dataset.nav === 'me') renderMe();
 }));
 
 $$('#type-tabs .chip').forEach((c) => c.addEventListener('click', () => {
@@ -428,16 +625,32 @@ $$('#area-tabs .chip').forEach((c) => c.addEventListener('click', () => {
   renderList();
 }));
 
+$$('#role-tabs .chip').forEach((c) => c.addEventListener('click', () => {
+  state.role = c.dataset.role;
+  renderMe();
+  if (state.current === 'chat') renderChat();
+  if (state.current === 'card') renderCard();
+}));
+
 $('#q').addEventListener('input', (e) => { state.q = e.target.value; renderList(); });
-
-$$('[data-open-chat]').forEach((b) => b.addEventListener('click', () => openConv('c1')));
-
-$('#restart').addEventListener('click', () => { tradeStep = 0; renderChat(); });
-
+$('#card-back').addEventListener('click', () => nav('chat'));
+$('#restart').addEventListener('click', () => resetDemo());
 $('#lang').addEventListener('click', () => setLang(LANG === 'zh' ? 'en' : 'zh'));
+
+function resetDemo() {
+  CARD = null;
+  CONVS[0].unread = 1;
+  state.role = 'buyer';
+  state.conv = 'c1';
+  renderConvs();
+  renderMe();
+  applyStatic();
+  nav('home');
+}
 
 /* ---------- 启动 ---------- */
 applyStatic();
 renderList();
 renderConvs();
+renderMe();
 nav('home');

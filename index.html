@@ -13,7 +13,6 @@
 <div class="stage">
   <div class="phone" id="phone">
 
-    <!-- 状态栏 -->
     <div class="statusbar">
       <span>9:41</span>
       <span class="sb-right">
@@ -109,26 +108,41 @@
         <div class="cards" id="convs"></div>
       </section>
 
-      <!-- ============ 聊天 / 交易 ============ -->
+      <!-- ============ 聊天 ============ -->
       <section class="screen" data-screen="chat" hidden>
         <button class="back" data-nav="messages" data-zh="← 消息" data-en="← Messages">← 消息</button>
-        <h2 class="page-title" id="chat-title">阿晴 · 开发卖家</h2>
+        <h2 class="page-title" id="chat-title"></h2>
+        <p class="role-hint" id="role-hint"></p>
         <div class="bubbles" id="bubbles"></div>
-        <div class="trade-box" id="trade-box"></div>
-        <button class="ghost" id="restart" data-zh="↺ 从第一步重来一遍" data-en="↺ Restart from step 1">↺ 从第一步重来一遍</button>
-        <p class="hint" style="text-align:center" data-zh="想彻底重置？刷新页面即可" data-en="Want a full reset? Just refresh the page">想彻底重置？刷新页面即可</p>
+        <div class="chat-actions" id="chat-actions"></div>
+      </section>
+
+      <!-- ============ 交易确认卡（独立一屏） ============ -->
+      <section class="screen" data-screen="card" hidden>
+        <button class="back" id="card-back" data-zh="← 回到对话" data-en="← Back to chat">← 回到对话</button>
+        <div id="card-body"></div>
       </section>
 
       <!-- ============ 我的 ============ -->
       <section class="screen" data-screen="me" hidden>
         <h2 class="page-title" data-zh="我的" data-en="Me">我的</h2>
         <div class="card profile">
-          <div class="avatar">林</div>
+          <div class="avatar" id="me-avatar">林</div>
           <div>
-            <div class="card-title" data-zh="小林 · 开发买家" data-en="Xiao Lin · demo buyer">小林 · 开发买家</div>
+            <div class="card-title" id="me-name"></div>
             <div class="card-sub" data-zh="已认证 link.cuhk.edu.cn · 开发种子身份" data-en="Verified link.cuhk.edu.cn · demo seed account">已认证 link.cuhk.edu.cn · 开发种子身份</div>
           </div>
         </div>
+
+        <div class="card role-switch">
+          <div class="card-title" data-zh="当前身份（演示用切换）" data-en="Acting as (demo switcher)">当前身份（演示用切换）</div>
+          <div class="card-sub" style="margin:4px 0 8px" data-zh="确认卡由卖家发起，所以这里可以换成卖家视角" data-en="The seller issues the confirmation card, so switch here to see the seller side">确认卡由卖家发起，所以这里可以换成卖家视角</div>
+          <div class="tabs" id="role-tabs">
+            <button class="chip" data-role="buyer" data-zh="买家（小林）" data-en="Buyer (Xiao Lin)">买家（小林）</button>
+            <button class="chip" data-role="seller" data-zh="卖家（阿晴）" data-en="Seller (A-Qing)">卖家（阿晴）</button>
+          </div>
+        </div>
+
         <div class="cards">
           <button class="card row" data-nav="publish"><span data-zh="发布闲置" data-en="Post an item">发布闲置</span><span class="chev">›</span></button>
           <button class="card row" data-nav="help"><span data-zh="帮助与交易守则" data-en="Help &amp; trade rules">帮助与交易守则</span><span class="chev">›</span></button>
@@ -161,15 +175,11 @@
         <button class="back" data-nav="me" data-zh="← 我的" data-en="← Me">← 我的</button>
         <h2 class="page-title" data-zh="账号与环境设置" data-en="Account &amp; environment">账号与环境设置</h2>
         <p class="hint" data-zh="真实小程序里这里可以选择「本地演示 / 云测试」并填写 API 地址。演示镜像不发起任何网络请求。" data-en="In the real mini program this screen switches between local demo and cloud test and stores the API base. This mirror makes no network requests.">真实小程序里这里可以选择「本地演示 / 云测试」并填写 API 地址。演示镜像不发起任何网络请求。</p>
-        <div class="card">
-          <div class="card-title" data-zh="当前环境" data-en="Current environment">当前环境</div>
-          <div class="card-sub" data-zh="H5 演示镜像 · 无网络请求 · 无数据上传" data-en="H5 demo mirror · no network requests · no data uploaded">H5 演示镜像 · 无网络请求 · 无数据上传</div>
-        </div>
+        <button class="ghost" id="restart" data-zh="↺ 重置整个演示" data-en="↺ Reset the whole demo">↺ 重置整个演示</button>
       </section>
 
     </div><!-- /viewport -->
 
-    <!-- Tab bar -->
     <nav class="tabbar" id="tabbar">
       <button class="tab selected" data-nav="home"><span data-zh="首页" data-en="Home">首页</span></button>
       <button class="tab" data-nav="publish"><span data-zh="发布" data-en="Post">发布</span></button>
@@ -180,7 +190,7 @@
 
   <div class="meta">
     <h1 data-zh="闲龙 · 校园闲置与求购" data-en="Xianlong — Campus Second-hand Marketplace">闲龙 · 校园闲置与求购</h1>
-    <p data-zh="可点开的 H5 演示镜像。左侧手机上可以直接点：筛选、搜索、看详情、发布、聊天、走完一次交易。右上角 EN 切换英文。" data-en="A clickable H5 mirror. Use the phone on the left: filter, search, open an item, post, chat, and complete a whole trade. Switch to English with the button at the top right of the phone.">可点开的 H5 演示镜像。左侧手机上可以直接点：筛选、搜索、看详情、发布、聊天、走完一次交易。</p>
+    <p data-zh="可点开的 H5 演示镜像。左侧手机上可以直接点：筛选、搜索、看详情、发布、聊天，以及走一遍卖家发起、买家确认的「交易确认卡」。右上角 EN 切换英文。" data-en="A clickable H5 mirror. Use the phone on the left: filter, search, open an item, post, chat, and walk a trade confirmation card that the seller issues and the buyer accepts. Switch to English at the top right.">可点开的 H5 演示镜像。左侧手机上可以直接点：筛选、搜索、看详情、发布、聊天、走完一次交易。右上角 EN 切换英文。</p>
     <ul>
       <li><a href="https://github.com/GKU-0101/xianlong-vibe-demo/blob/main/README.md">双语 README / Bilingual README</a></li>
       <li><a href="https://github.com/GKU-0101/xianlong-vibe-demo/blob/main/AI-COLLABORATION-LOG.md">AI 协作日志 / AI Collaboration Log</a></li>
