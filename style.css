@@ -218,6 +218,10 @@ textarea{resize:vertical}
 }
 .rules{padding-left:18px; font-size:13px; margin:6px 0}
 .rules li{margin-bottom:7px}
+.credit-inline{
+  font-size:11px; line-height:1.55; color:var(--muted);
+  margin:-4px 0 12px; padding-bottom:9px; border-bottom:1px solid var(--line);
+}
 .credit-mini{
   margin-top:26px; padding-top:14px; border-top:1px solid var(--line);
   font-size:10px; color:var(--muted); line-height:1.5;
