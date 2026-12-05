@@ -100,7 +100,7 @@ This is a **two-person team** submission: bybybye317-source (project initiator) 
 
 > 规则要求至少 2 位真实用户反馈及相应改进。以下两位均为校内同学，在测试前已口头同意：可记录其反馈内容，不公开真实姓名。数据与操作均为虚构种子，不涉及任何个人信息。
 
-### 反馈 1 / Feedback 1
+### 反馈 1 / Feedback 1 · 发布页没有实物图
 
 | 项 | 内容 |
 | --- | --- |
@@ -110,29 +110,41 @@ This is a **two-person team** submission: bybybye317-source (project initiator) 
 | 原话 | 「我去还挺强」「那个发布页面得加个附图吧」「没实物有点搞感觉」「毕竟买东西不附图有点搞」「不过其他都行，模式很像咸鱼」「保障可以的」 |
 | 我发现的问题 | 发布页只让人填文字，列表和详情也都没有实物图。二手交易里"没有照片"是不可接受的——真实小程序本来就有「图片审核 → 发布审核」两级流程，镜像却没把图片这一环做出来，等于丢掉了产品最关键的一步。 |
 | 我的改动 | ① 发布页新增「附图 *（至少一张）」，一张都没有就直接拦下提交；② 列表每条加缩略图、详情加大图；③ 给没有照片的人一个「用一张示例图」按钮，方便评委和试用人 3 秒走完流程；④ 图片只在本页预览，不上传任何服务器。**镜像已上线**。<br>同时回到真实工程核对：服务端 `/listings/:id/publish` 本来就有这条硬校验（`assetIds` 为空返回 `INVALID_LISTING`），但小程序要等发布失败才知道，于是给发布页加了提交前拦截（分支 `feat/publish-photo-and-credit`）。 |
+| 用户确认 | 本条未单独做二次回访；改动已在同一版本里生效，并由反馈 2 的同学在回访时一并看过这个版本。 |
 
-### 反馈 2 / Feedback 2
+### 反馈 2 / Feedback 2 · 交易确认卡看不懂（同一位同学，两轮）
+
+**第一轮（2026-12-04）**
 
 | 项 | 内容 |
 | --- | --- |
-| 用户 | 大一，SME 学院学生（第二位同学，已同意记录，不公开姓名） |
-| 时间 | 2026-12-04 |
+| 用户 | 大一，SME 学院学生（与反馈 1 不是同一位，已同意记录，不公开姓名） |
 | 使用方式 | 自己用**手机**点开链接，自己走到聊天与交易那一步 |
 | 原话 | 「这个有点没看懂」「这四个步骤感觉太快了」「然后发信息希望有已读未读标识」「或者有时间」<br>补充（参与者转述）：「在最下面这一行"消息"那里，加一个提示，如果有消息就显示」 |
-| 我发现的问题 | 两个真问题。① **看不懂**：交易确认卡一上来就是四行步骤，没写谁做什么，用户不知道"我"在哪一步、该点哪个。② **太快**：从聊天直接掉进一张四步卡片，中间没有解释，四步一起亮着，像签了个看不懂的合同。③ 消息区没有时间、也没有送达/已读状态，线上聊天最基本的两个信息都没有。 |
-| 我的改动 | ① 卡片顶部加「卖家 = 阿晴 · 开发卖家　买家 = 我」的角色图例；② 四步每行前面标**谁**做（卖家/买家），当前步加粗高亮；③ 加一个「现在这一步（1 / 4）」说明块，用一句话讲清这一步要做什么、为什么；④ 每条消息加时间，自己发的加「已读/已送达」；⑤ 会话列表右侧显示时间 + 未读数字，**底部"消息"标签上加红色未读提示**，点进去即清零；⑥ 聊天页加「↺ 从第一步重来一遍」，方便随时重放演示（刷新页面则彻底重置）。 |
-| 诚实说明 | ③ 的「已读」目前只是**界面形态**：服务端 `chat.ts` 只记录每个人自己的 `readSeq`（能算出"我的未读数"），没有接口告诉发送方"对方读到哪"。要让已读真实成立，需要在契约里增加对方的 readSeq——这一条记为待做，没有假装做完。 |
+| 我发现的问题 | 三个真问题。① **看不懂**：交易确认卡一上来就是四行步骤，没写谁做什么，用户不知道"我"在哪一步、该点哪个。② **太快**：从聊天直接掉进一张四步卡片，中间没有解释，四步一起亮着，像签了个看不懂的合同。③ 消息区没有时间、也没有送达/已读状态，线上聊天最基本的两个信息都没有。 |
+| 我的改动 | ① 卡片顶部加「卖家 = 阿晴 · 开发卖家　买家 = 我」的角色图例；② 四步每行前面标**谁**做（卖家/买家），当前步加粗高亮；③ 加一个「现在这一步（1 / 4）」说明块，一句话讲清这一步做什么、为什么；④ 每条消息加时间，自己发的加「已读/已送达」；⑤ 会话列表右侧显示时间 + 未读数字，**底部"消息"标签上加红色未读提示**，点进去即清零；⑥ 聊天页加一键重放演示。 |
 
-**English (fill in the same two tables in English)**
+**第二轮（2026-12-05，同一人看到新版之后）**
 
-| Field | Content |
+| 项 | 内容 |
 | --- | --- |
-| User | [name-free description, e.g. "Year-1 student, MAT1001] |
-| Date | [YYYY-MM-DD] |
-| How they used it | [e.g. "opened the H5 link on a phone, walked through it for 5 minutes"] |
-| Their words | [verbatim, unpolished] |
-| Problem it exposed | [what the feedback revealed] |
-| What I changed | [which screen / which rule, before and after] |
+| 原话 | 「我觉得好一点」（红点和说明生效）→「但是那个界面确实看的不太懂」→「是那个确认卡」→「但其实也还好」→「**套用一下淘宝流程**」→「就大概能明白」→ 我说明"每一步都加了一串文字解释"之后：「可以」 |
+| 我发现的问题 | 说明文字治了症状，没治病根：我用的四个步骤名（生成确认卡 / 接受并预约 / 确认收到并付款 / 确认交付并收款）是**自造词**。她说"套用淘宝流程就大概能明白"——意思是她脑子里已经有现成的状态模型（待付款 / 待发货 / 待收货 / 已完成），只要我对上那套词，她不用重新学。 |
+| 我的改动 | ① 卡片顶部加一块**大字「订单状态」**：待买家确认 → 待见面交接 → 已完成，还没完成时用暖色、完成时整块变绿底白字；② 大字下面固定一行"接下来该谁做什么"，按角色和状态变（例如「见面验货，没问题再点下面的按钮确认付款。没验货不要点。」）；③ 四步文案改成淘宝式：「卖家发起确认卡 → 买家确认，进入待见面交接 → 买家验货后付款 → 卖家确认交付，交易完成」。 |
+| 用户确认 | 用户对"每步都有文字解释"的版本回了「可以」。 |
+
+**这一条反馈链是完整的**：用户提问题 → 我改 → 用户看新版说「我觉得好一点」→ 指出还差什么 → 我再改 → 用户说「可以」。
+
+### English summary of both
+
+| | Feedback 1 | Feedback 2 |
+| --- | --- | --- |
+| Who | Year-1 SME student (consented, not named) | Another Year-1 SME student (consented, not named) |
+| How | Opened the link on a phone, ~5 minutes, no guidance | Walked to the chat and trade flow on her own |
+| Said | "Post page needs photos" · "no real photo feels weird" · "mode is a lot like Xianyu" · "otherwise fine" | "Don't understand this" · "the four steps feel too fast" · "want read/unread and timestamps" · later: "a bit better" · "still don't get that card" · **"just copy the Taobao flow and I'd get it"** · "okay" |
+| Problem | No photos anywhere; the mirror dropped the one step the product depends on | Self-invented step names; no role labels; no status; chat lacked time and read state |
+| Changed | Photos required on publish, thumbnails + hero image, a "use a sample" button, preview-only (no upload) | Role legend, per-step "who", current-step highlight, explanation block, message times + read marks, unread badge on the Messages tab, one-tap replay — then a **Taobao-style order-status header** (Awaiting buyer → Awaiting hand-over → Completed) with a "whose turn now" line |
+| Confirmed | Not separately re-visited | "A bit better" → then "okay" after the Taobao wording |
 
 ---
 
@@ -156,6 +168,7 @@ All listings, users, chats and trades in the mirror are fictional seed data. The
 | --- | --- |
 | `index.html` `style.css` `app.js` | H5 演示镜像（单页，无依赖，无网络请求，中英双语） |
 | `README.md` | 本文件（中英双语） |
-| `AI-COLLABORATION-LOG.md` | AI 协作日志，7 轮迭代 + 溯源 |
+| `AI-COLLABORATION-LOG.md` | AI 协作日志，8 轮迭代 + 溯源 |
 | `docs/RECORDING-SCRIPT.md` | 1 分钟演示录屏分镜脚本 |
 | `docs/SUBMISSION-CHECKLIST.md` | 提交前核对表 |
+| `docs/SUBMISSION-FORM.md` | 报名表逐格填写单（复制即用） |

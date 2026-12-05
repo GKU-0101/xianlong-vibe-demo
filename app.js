@@ -115,13 +115,20 @@ const T = {
     withdrawCta: '撤回这张卡',
     buyerPayCta: '我确认已验货并付款',
     sellerDoneCta: '我确认已交付并收款',
-    statusPending: '待买家确认', statusConfirmed: '已确认 · 待交接', statusDone: '交易已完成', statusCancelled: '已取消',
+    statusPending: '待买家确认', statusConfirmed: '待见面交接', statusDone: '已完成', statusCancelled: '已取消',
+    orderTitle: '订单状态',
+    nextSellerPending: '已发给买家，等对方确认。确认后你会在对话里看到提示。',
+    nextBuyerPending: '卖家发来一张确认卡。确认后按卡上的地点和时间当面交易。',
+    nextBuyerConfirmed: '见面验货，没问题再点下面的按钮确认付款。没验货不要点。',
+    nextSellerConfirmed: '等买家验货付款。收到钱后再点下面的按钮确认交付。',
+    nextDone: '双方都确认过了，这笔交易已完成。',
+    nextWaitSeller: '你已确认付款，等卖家确认交付。',
     termsPrice: '成交价', termsArea: '交接地点', termsDefects: '瑕疵说明（卖家承诺）',
     sellerPromise: '卖家承诺：实物与描述一致，缺页、划痕、笔记都已如实写在上面。',
     buyerPromise: '买家承诺：当面验货后付款，不事后压价、不无故不赴约。',
     buyerPromiseNote: '两条都写了，这张卡才对双方都有约束力 —— 不只是给卖家免责。',
     timeline: '进度',
-    tlIssue: '卖家发起确认卡', tlAccept: '买家确认接受', tlBuyer: '买家确认已验货并付款', tlSeller: '卖家确认已交付并收款',
+    tlIssue: '卖家发起确认卡', tlAccept: '买家确认，进入待见面交接', tlBuyer: '买家验货后付款', tlSeller: '卖家确认交付，交易完成',
     sysIssue: (who) => `${who} 发起了一张交易确认卡`,
     sysAccept: '买家已确认，双方按卡执行',
     sysDone: '双方都已确认，交易完成',
@@ -176,13 +183,20 @@ const T = {
     withdrawCta: 'Withdraw this card',
     buyerPayCta: 'I inspected and paid',
     sellerDoneCta: 'I handed over and got paid',
-    statusPending: 'Awaiting buyer', statusConfirmed: 'Confirmed · to hand over', statusDone: 'Completed', statusCancelled: 'Cancelled',
+    statusPending: 'Awaiting buyer', statusConfirmed: 'Awaiting hand-over', statusDone: 'Completed', statusCancelled: 'Cancelled',
+    orderTitle: 'Order status',
+    nextSellerPending: 'Sent to the buyer. You will see a note in the chat once they accept.',
+    nextBuyerPending: 'The seller sent you a card. Accept it, then meet at the place and time on it.',
+    nextBuyerConfirmed: 'Inspect the item in person, then tap the button below to confirm payment. Do not tap before inspecting.',
+    nextSellerConfirmed: 'Wait for the buyer to inspect and pay. Confirm hand-over once you have the money.',
+    nextDone: 'Both sides confirmed. This trade is complete.',
+    nextWaitSeller: 'You confirmed payment. Waiting for the seller to confirm hand-over.',
     termsPrice: 'Agreed price', termsArea: 'Meeting spot', termsDefects: 'Defects (seller\'s statement)',
     sellerPromise: 'Seller commits: the item matches the description; missing pages, scratches and notes are all stated above.',
     buyerPromise: 'Buyer commits: inspect first, then pay; no renegotiating afterwards, no no-shows.',
     buyerPromiseNote: 'Both promises are written down, so the card binds both sides — not just a disclaimer for the seller.',
     timeline: 'Progress',
-    tlIssue: 'Seller issues the card', tlAccept: 'Buyer accepts', tlBuyer: 'Buyer confirms inspection and payment', tlSeller: 'Seller confirms hand-over and payment',
+    tlIssue: 'Seller issues the card', tlAccept: 'Buyer accepts — now awaiting hand-over', tlBuyer: 'Buyer inspects and pays', tlSeller: 'Seller confirms hand-over — trade complete',
     sysIssue: (who) => `${who} issued a trade confirmation card`,
     sysAccept: 'Buyer accepted — both sides follow the card',
     sysDone: 'Both sides confirmed — trade completed',
@@ -467,6 +481,16 @@ function renderChat() {
 }
 
 /* ---------- 确认卡（独立一屏） ---------- */
+/* 淘宝式"订单状态"：先告诉人现在在哪、下一步该谁动 */
+function nextHint(st) {
+  if (st === 'done') return t().nextDone;
+  if (st === 'cancelled') return t().statusCancelled;
+  if (st === 'pending') return isSeller() ? t().nextSellerPending : t().nextBuyerPending;
+  if (isSeller()) return CARD.sellerDone ? t().nextDone : t().nextSellerConfirmed;
+  if (CARD.buyerDone) return CARD.sellerDone ? t().nextDone : t().nextWaitSeller;
+  return t().nextBuyerConfirmed;
+}
+
 function renderCard(draft) {
   const it = convListing(convById(state.conv));
   $('#card-back').hidden = false;
@@ -504,7 +528,6 @@ function renderCard(draft) {
   }
 
   const st = CARD.status;
-  const pill = `<span class="status-pill ${st === 'pending' ? 'wait' : st === 'done' ? 'done' : ''}">${esc(cardStatusLabel())}</span>`;
   const steps = [
     { label: t().tlIssue, ok: true },
     { label: t().tlAccept, ok: st === 'confirmed' || st === 'done' },
@@ -513,7 +536,12 @@ function renderCard(draft) {
   ];
 
   let body = `
-    <h2 class="page-title">${esc(t().cardTitle)} ${pill}</h2>
+    <h2 class="page-title">${esc(t().cardTitle)}</h2>
+    <div class="order-status ${st === 'pending' ? 'wait' : st === 'done' ? 'done' : ''}">
+      <div class="os-label">${esc(t().orderTitle)}</div>
+      <div class="os-main">${esc(cardStatusLabel())}</div>
+      <div class="os-sub">${esc(nextHint(st))}</div>
+    </div>
     <div class="card-sub" style="margin-bottom:10px">${esc(titleOf(it))} · ${esc(t().area[CARD.area] || CARD.area)}</div>
     <dl class="dl">
       <div class="dl-row"><dt>${t().termsPrice}</dt><dd><b>${yuan(CARD.priceCent)}</b></dd></div>
